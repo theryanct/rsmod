@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.skills.cooking.scripts.CookOMatic
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -362,7 +363,8 @@ internal fun ScriptContext.onPottedBoneOnHeat(
         if (!heat) continue
         val key = EventBus.composeLongKey(type.id, potted.id)
         if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
-        onOpLocU(type, potted) { action() }
+        // The Cook-o-matic's Cook's Assistant gate holds here too (rsmod-backlog#1216).
+        onOpLocU(type, potted) { if (!CookOMatic.refuses(this, type.id)) action() }
     }
 }
 

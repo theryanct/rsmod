@@ -36,6 +36,7 @@ import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.skills.cooking.scripts.CookOMatic
 import org.rsmod.content.skills.cooking.scripts.CookingOverrides
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -1028,16 +1029,21 @@ constructor(
                 continue
             }
             if (!type.isHeatSource()) continue
-            onOpLocU(type, TbwtObjs.jogre_bones) { mes("You heat the bones, but they don't look any different.") }
-            onOpLocU(type, TbwtObjs.burnt_bones_raw_paste) {
+            onHeatU(type, TbwtObjs.jogre_bones) { mes("You heat the bones, but they don't look any different.") }
+            onHeatU(type, TbwtObjs.burnt_bones_raw_paste) {
                 marinate(TbwtObjs.burnt_bones_raw_paste, TbwtObjs.marinated_burnt_bones)
             }
-            onOpLocU(type, TbwtObjs.bones_raw_paste) { marinate(TbwtObjs.bones_raw_paste, TbwtObjs.marinated_bones) }
+            onHeatU(type, TbwtObjs.bones_raw_paste) { marinate(TbwtObjs.bones_raw_paste, TbwtObjs.marinated_bones) }
             for (done in listOf(TbwtObjs.marinated_burnt_bones, TbwtObjs.marinated_bones)) {
-                onOpLocU(type, done) { mes("The jogre bones are already marinated! They don't need any more cooking.") }
+                onHeatU(type, done) { mes("The jogre bones are already marinated! They don't need any more cooking.") }
             }
-            onOpLocU(type, TbwtObjs.raw_karambwanji_paste) { mes("You can't cook that.") }
+            onHeatU(type, TbwtObjs.raw_karambwanji_paste) { mes("You can't cook that.") }
         }
+    }
+
+    /** [obj] used on the fire or range [type]; the Cook-o-matic's Cook's Assistant gate first (#1216). */
+    private fun ScriptContext.onHeatU(type: UnpackedLocType, obj: ObjType, action: suspend ProtectedAccess.() -> Unit) {
+        onOpLocU(type, obj) { if (!CookOMatic.refuses(this, type.id)) action() }
     }
 
     private fun ProtectedAccess.marinate(from: ObjType, into: ObjType) {

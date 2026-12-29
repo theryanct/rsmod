@@ -2,6 +2,7 @@ package org.rsmod.content.quests.daddyshome
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -19,6 +20,7 @@ import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
@@ -180,7 +182,18 @@ constructor(
                     PIECES.size -> {
                         val hooks =
                             SimpleQuestHooks(conditions = mapOf("If the player already has a player-owned house:" to { false }))
-                        runQuestSection(npc, dialogue, "Talking to Old Man Yarlo again if all the old furniture was removed", hooks)
+                        // "Skip Yarlo's lecture." goes on as "Listen to Yarlo." after its lecture (#1643): the
+                        // furniture he wants, past the line both say.
+                        val list =
+                            mapOf(
+                                "Skip Yarlo's lecture. He'll offer it later if you like." to
+                                    {
+                                        dialogue.branch(ALL_REMOVED, "Listen to Yarlo.").dropWhile {
+                                            !(it is Node.Line && it.text.startsWith("Now, I was just getting round"))
+                                        }.drop(1)
+                                    }
+                            )
+                        runQuestSection(npc, dialogue, ALL_REMOVED, LoopJumpHooks(hooks, list))
                         setState(BUILDING)
                     }
                     else -> stillToRemove(npc)
@@ -325,6 +338,7 @@ constructor(
         const val BUILT = 10
         const val COMPLETE = 13
 
+        private const val ALL_REMOVED = "Talking to Old Man Yarlo again if all the old furniture was removed"
         private const val REMOVABLE = 1
         private const val HOTSPOT = 2
         private const val FIXED = 3
@@ -469,4 +483,42 @@ internal object DhVarps : VarpReferences() {
 
 internal object DhSeqs : SeqReferences() {
     val build = find("human_poh_build")
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
+    }
 }

@@ -1,0 +1,64 @@
+# Generated from the OSRS Wiki page "Transcript:Candle seller" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Candle seller	Do you want a lit candle for 1000 gold?
+1	select	Select an Option
+1	option	Yes please.
+2	line	Player	Yes please.
+2	cond	If the player does not have 1000 coins:
+3	line	Player	But I don't have that kind of money on me.
+3	line	Candle seller	Well then, no candle for you!
+3	action	end
+2	cond	If the player has at least 1000 coins:
+3	line	Candle seller	Here you go then.
+3	line	Candle seller	I should warn you, though, it can be dangerous to take a naked flame down there. You'd be better off making a lantern.
+3	select	Select an Option
+3	option	What's so dangerous about a naked flame?
+4	line	Player	What's so dangerous about a naked flame?
+4	line	Candle seller	Heh heh... You'll find out.
+4	action	end
+3	option	How do you make lanterns?
+4	action	below
+3	option	Thanks, bye.
+4	line	Player	Thanks, bye.
+4	action	end
+1	option	One thousand gold?!
+2	line	Player	One thousand gold?!
+2	line	Candle seller	Look, you're not going to be able to survive down that hole without a light source.
+2	line	Candle seller	So you could go off to the candle shop to buy one more cheaply. You could even make your own lantern, which is a lot better.
+2	line	Candle seller	But I bet you want to find out what's down there right now, don't you? And you can pay me 1000 gold for the privilege!
+2	select	Select an Option
+2	option	All right, you win, I'll buy a candle.
+3	line	Player	All right, you win, I'll buy a candle.
+3	action	above
+2	option	No way.
+3	line	Player	No way.
+3	action	end
+2	option	How do you make lanterns?
+3	line	Player	How do you make lanterns?
+3	line	Candle seller	Out of glass. The more advanced lanterns have a metal component as well.
+3	line	Candle seller	Firstly you can make a simple candle lantern out of glass. It's just like a candle, but the flame isn't exposed, so it's safer.
+3	line	Candle seller	Then you can make an oil lamp, which is brighter but has an exposed flame. But if you make an iron frame for it you can turn it into an oil lantern.
+3	line	Candle seller	Finally there's the bullseye lantern. You'll need to make a frame out of steel and add a glass lens.
+3	line	Candle seller	Once you've made your lamp or lantern, you'll need to make lamp oil for it. The chemist near Rimmington has a machine for that.
+3	line	Candle seller	For any light source, you'll need a tinderbox to light it. Keep your tinderbox handy in case it goes out!
+3	line	Candle seller	But if all that's too complicated, you can buy a candle right here for 1000 gold!
+3	select	Select an Option
+3	option	All right, you win, I'll buy a candle.
+4	line	Player	All right, you win, I'll buy a candle.
+4	action	above
+3	option	No thanks, I'd rather curse the darkness.
+4	action	below
+1	option	No thanks, I'd rather curse the darkness.
+2	line	Player	No thanks, I'd rather curse the darkness.
+2	action	end
+0	section	After learning about lanterns from the candle seller
+1	line	Candle seller	Do you want a lit candle for 1000 gold?
+1	select	Select an Option
+1	option	Yes please.
+2	action	above
+1	option	One thousand gold?!
+2	action	above
+1	option	No thanks, I'd rather curse the darkness.
+2	action	above
+1	option	How do you make lanterns?
+2	action	above
