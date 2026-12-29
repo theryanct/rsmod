@@ -283,7 +283,7 @@ constructor(
         }
         val gate = shortcut.quest
         if (gate != null && !questDone(gate)) {
-            mes("You need to complete ${gate.quest} to use this shortcut.")
+            mes("You need to complete ${gate.quest} to use this shortcut.") // Authored (not Wiki).
             return
         }
         // Item and other-skill refusals are silent: neither the Wiki nor the cache gives their
@@ -295,7 +295,7 @@ constructor(
         // A row's level is for side A to side B; [LEVEL_BACK] holds a level of its own for the way back.
         val need = if (end == a) LEVEL_BACK[shortcut.locs.first()] ?: shortcut.level else shortcut.level
         if (player.agilityLvl < need) {
-            mes("You need an Agility level of $need to use this shortcut.")
+            mes("You need an Agility level of $need to use this shortcut.") // Authored (not Wiki).
             return
         }
         val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }

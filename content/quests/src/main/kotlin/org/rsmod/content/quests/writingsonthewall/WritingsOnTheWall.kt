@@ -2,6 +2,7 @@ package org.rsmod.content.quests.writingsonthewall
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -17,6 +18,9 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -215,7 +219,7 @@ constructor(
         if (!carries(obj)) invAddOrDrop(objRepo, obj)
     }
 
-    private suspend fun ProtectedAccess.section(npc: Npc?, title: String, hooks: SimpleQuestHooks = SimpleQuestHooks()) {
+    private suspend fun ProtectedAccess.section(npc: Npc?, title: String, hooks: QuestDialogueHooks = SimpleQuestHooks()) {
         runQuestSection(npc, dialogue, title, hooks, speakers)
     }
 
@@ -316,7 +320,11 @@ constructor(
                                     { setFlag(WotwVarBits.hos_uncle_job, 1) },
                             ),
                     )
-                section(npc, "Talking to Betty in her uncle's basement", hooks)
+                // "I reckon I've learnt everything I can." ends in `below` (#1643): the Wiki's all-clues talk,
+                // which runs on its own once every clue is found (HOS_ALL_CLUES above). Before that the chat
+                // ends here, as "I'll get back to it." does, instead of showing the menu again.
+                val done = mapOf("I reckon I've learnt everything I can." to { emptyList<Node>() })
+                section(npc, "Talking to Betty in her uncle's basement", LoopJumpHooks(hooks, done))
                 if (stage == INSIDE) advance(BASEMENT_TALK) // QH 16 -> 18
             }
             stage in JAILED..ESCAPE_PLAN && flag(WotwVarBits.plank_removed) == 0 -> {
@@ -906,4 +914,42 @@ internal object WotwVarBits : VarBitReferences() {
     val shay_witness = find("wotw_shayzien_witness")
     val shay_hands = find("wotw_shayzien_hands")
     val plank_removed = find("wotw_plank_removed")
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
+    }
 }

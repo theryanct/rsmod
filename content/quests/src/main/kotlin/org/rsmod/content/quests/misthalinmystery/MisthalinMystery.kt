@@ -2,6 +2,7 @@ package org.rsmod.content.quests.misthalinmystery
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -16,6 +17,9 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -175,6 +179,7 @@ constructor(
         victim: NpcType?,
         spot: CoordGrid,
         section: String,
+        jumps: Map<String, () -> List<Node>> = emptyMap(),
     ): Boolean =
         cutscenes.play(this, template = null, returnTo = player.coords) {
             victim?.let { spawn(it, spot) }
@@ -184,12 +189,25 @@ constructor(
             camLookAt(spot, height = 150)
             fadeIn()
             delay(2)
-            conversation { runQuestSection(null, dialogue, section, speakers = speakers) }
+            conversation { runQuestSection(null, dialogue, section, LoopJumpHooks(SimpleQuestHooks(), jumps), speakers = speakers) }
             killer.walkTo(spot.translate(5, 0))
             delay(3)
             fadeOut()
             delay(1)
         }
+
+    /**
+     * Lacey's "Interrupt with answer?": each answer ends in `below` (#1643), the scene's one ending, as
+     * the Wiki's "Say nothing" branch closes it ("That monster! I have to stop them!"). Lord Drakan's
+     * own lines have her stabbed first. Authored (our reading): the counts, placed just above Lord Drakan
+     * on the Wiki, share his lines, the killer's "This game didn't involve you..." and "Gargle...urgh...".
+     */
+    private fun laceyAnswers(): Map<String, () -> List<Node>> {
+        val end = { dialogue.branch("Run in with Lacey", "Say nothing").takeLast(2) } // That monster, end
+        val drakan = { dialogue.branch("Run in with Lacey", "Lord Drakan").drop(1).dropLast(1) } // killer, Gargle
+        val counts = { drakan() + end() }
+        return mapOf("Count Draynor" to counts, "Count Check" to counts, "Lord Drakan" to end)
+    }
 
     private fun ProtectedAccess.takeIfRoom(obj: ObjType): Boolean {
         if (inv.isFull()) {
@@ -330,14 +348,19 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.readNote(clue: ObjType) {
-        val (text, from, to) =
+        val text =
             when (clue) {
-                MistObjs.clue_library -> Triple(NOTE_1, TAYTEN_DEAD, NOTE_1_READ)
-                MistObjs.clue_outside -> Triple(NOTE_2, LACEY_DEAD, NOTE_2_READ)
-                else -> Triple(NOTE_3, MANDY_DEAD, NOTE_3_READ)
+                MistObjs.clue_library -> NOTE_1
+                MistObjs.clue_outside -> NOTE_2
+                else -> NOTE_3
             }
         startDialogue { mesbox(text) }
-        if (state == from) setState(to)
+        // Each write a constant, so progress_tests can read it.
+        when (clue) {
+            MistObjs.clue_library -> if (state == TAYTEN_DEAD) setState(NOTE_1_READ)
+            MistObjs.clue_outside -> if (state == LACEY_DEAD) setState(NOTE_2_READ)
+            else -> if (state == MANDY_DEAD) setState(NOTE_3_READ)
+        }
     }
 
     private suspend fun ProtectedAccess.slashPainting() {
@@ -394,7 +417,7 @@ constructor(
     private suspend fun ProtectedAccess.climbWall(wall: BoundLocInfo) {
         passThroughWall(wall)
         if (state == WALL_BLOWN && isFarSideOf(wall, player.coords)) {
-            if (murderScene(MistNpcs.lacey, LACEY_SPOT, "Run in with Lacey")) setState(LACEY_DEAD)
+            if (murderScene(MistNpcs.lacey, LACEY_SPOT, "Run in with Lacey", laceyAnswers())) setState(LACEY_DEAD)
         }
     }
 
@@ -746,4 +769,42 @@ internal object MistVarBits : VarBitReferences() {
             find("mistmyst_candle4"),
         )
     val candles_lit = find("mistmyst_candles")
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
+    }
 }

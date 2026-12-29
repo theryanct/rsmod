@@ -107,4 +107,12 @@ combine	arrow_shaft	village_spider_carcass	tbw_spider_on_shaft_raw	1	0.0	-	-
 # Wiki "Wrapped oomlie": raw oomlie + palm leaf, 50 Cooking, 10 xp. Wiki "Cooked oomlie wrap": 50 Cooking,
 # 30 xp, a wrapped oomlie never burns (no burnt product). A raw oomlie on heat always burns (Cooking.kt).
 combine	raw_oomlie	palm_leaf	wrapped_oomlie	50	10.0	-	-
+# Wiki "Wine of Zamorak" (rsmod-backlog#453): "made by using Zamorak's grapes with a jug of water, requiring Level 65
+# Cooking and granting 200 Cooking experience"; it ferments like wine (20 ticks, reset by each new jug) into a Wine
+# of Zamorak or a jug of bad wine (Wiki "Zamorak's unfermented wine"). The generator skips every zamorak recipe.
+# The ferment curve is authored (not Wiki): the Wiki gives no low/high, only "about 50% at level 65, increasing to a
+# 100% chance at level 98" (CiteNews 1 March 2023). -122/259 on the usual skilling formula: 128/256 at 65, 252/256
+# at 97, certain from 98. No low >= 0 fits: certain at 98 needs high >= 258, which is about 66% at 65.
+combine	zamorak_grapes	jug_water	jug_unfermented_zamorak_wine	65	0.0	-	-
+ferment	jug_unfermented_zamorak_wine	wine_of_zamorak	jug_bad_wine	65	200.0	-122	259
 heat	wrapped_oomlie	cooked_oomlie	-	50	30.0	1	255	255	-	-	-	-	-	-	-

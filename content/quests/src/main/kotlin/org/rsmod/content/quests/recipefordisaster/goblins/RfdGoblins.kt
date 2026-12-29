@@ -96,11 +96,11 @@ constructor(
             }
         }
         for (cook in GoblinNpcs.cooks) {
-            onOpNpcU(cook, GoblinObjs.charcoal) { useOnCook(it.npc) }
+            for (charcoal in GoblinObjs.charcoals) onOpNpcU(cook, charcoal) { useOnCook(it.npc) }
             for (obj in GoblinObjs.dish) onOpNpcU(cook, obj) { useOnCook(it.npc) }
         }
         for (dye in GoblinObjs.dyes) onOpHeldU(dye, GoblinObjs.orange_slices) { dyeOranges(dye) }
-        onOpHeldU(GoblinObjs.spice, GoblinObjs.fishing_bait) { spiceMaggots() }
+        for (spice in GoblinObjs.spices) onOpHeldU(spice, GoblinObjs.fishing_bait) { spiceMaggots(spice) }
         onOpHeldU(GoblinObjs.bucket_water, GoblinObjs.bread) { soakBread() }
         onLocOpLabel(locTypes, GoblinLocs.ladder_down, "Climb-down") { climbDown(it) }
         for (ladder in GoblinLocs.ladders_up) onLocOpLabel(locTypes, ladder, "Climb-up") { climbUp() }
@@ -160,7 +160,7 @@ constructor(
                 section(npc, "Talking to the goblin cook")
                 setState(GOB_CHARCOAL)
             }
-            state == GOB_CHARCOAL && has(GoblinObjs.charcoal) ->
+            state == GOB_CHARCOAL && GoblinObjs.charcoals.any { has(it) } ->
                 section(
                     npc,
                     "Talking to the goblin cook again with charcoal in inventory",
@@ -168,8 +168,11 @@ constructor(
                     options =
                         mapOf(
                             "I've got the charcoal you were after." to {
-                                invDel(inv, GoblinObjs.charcoal, 1)
-                                setState(GOB_EXPLODED)
+                                val charcoal = GoblinObjs.charcoals.firstOrNull { has(it) }
+                                if (charcoal != null) {
+                                    invDel(inv, charcoal, 1)
+                                    setState(GOB_EXPLODED)
+                                }
                             }
                         ),
                 )
@@ -259,8 +262,8 @@ constructor(
         mes("You dye the orange slices.") // Authored (not Wiki).
     }
 
-    private fun ProtectedAccess.spiceMaggots() {
-        invDel(inv, GoblinObjs.spice, 1)
+    private fun ProtectedAccess.spiceMaggots(spice: ObjType) {
+        invDel(inv, spice, 1)
         invDel(inv, GoblinObjs.fishing_bait, 1)
         invAdd(inv, GoblinObjs.spicy_maggots, 1)
         mes("You spice up the maggots.") // Authored (not Wiki).
@@ -324,11 +327,13 @@ internal object GoblinLocs : LocReferences() {
 }
 
 internal object GoblinObjs : ObjReferences() {
-    val charcoal = find("charcoal")
+    /** Wiki (Freeing the Goblin generals): "Charcoal or ground charcoal" (rsmod-backlog#1263). */
+    val charcoals = listOf(find("charcoal"), find("ground_charcoal"))
     val orange_slices = find("orange_slices")
     /** "Other than red, yellow, orange, or pink" (Wiki). */
     val dyes = listOf(find("bluedye"), find("greendye"), find("purpledye"))
-    val spice = find("spicespot")
+    /** Wiki (Freeing the Goblin generals): "Spice or gnome spice" (rsmod-backlog#1263). */
+    val spices = listOf(find("spicespot"), find("gnome_spice"))
     val fishing_bait = find("fishing_bait")
     val bucket_water = find("bucket_water")
     val bucket_empty = find("bucket_empty")
