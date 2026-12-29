@@ -272,6 +272,10 @@ constructor(
             }
             advance()
         }
+        // The last advance can be the one that makes it true (rsmod-backlog#1110).
+        if (predicate()) {
+            return
+        }
         val message = timeoutMessage() ?: "Could not advance after $timeoutTicks ticks!"
         throw IllegalStateException(message)
     }
