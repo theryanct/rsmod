@@ -3,8 +3,10 @@ package org.rsmod.content.bosses.whisperer
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.combat.formulas.AccuracyFormulae
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.queues
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.hit.queueHit
@@ -20,6 +22,8 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -39,6 +43,7 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
@@ -90,6 +95,7 @@ constructor(
     private val projAnimTypes: ProjAnimTypeList,
     private val registry: PlayerRegistry,
     private val locRepo: LocRepository,
+    private val death: NpcDeath,
 ) : PluginScript() {
     /** One fight, from her emerging to her death or reset. */
     public class Fight(public val npc: Npc) {
@@ -133,6 +139,8 @@ constructor(
     private val figures = IdentityHashMap<Npc, Npc>()
     /** Players told, this wait, that they stand where the figure comes back. */
     private val toldWaiting: MutableSet<Player> = java.util.Collections.newSetFromMap(IdentityHashMap())
+    /** Players whose fragment [charge] made active (her targets): un-charged when they leave. */
+    private val charged: MutableSet<Player> = java.util.Collections.newSetFromMap(IdentityHashMap())
     private lateinit var spec: BossSpec
     private lateinit var specials: WhispererSpecials
 
@@ -141,7 +149,17 @@ constructor(
         NpcWanderRules.holdInPlace(WhispererNpcs.boss.id)
         // Her attacks are her script's turns ([step]): a hit on her starts nothing of the engine's own.
         onNpcQueue(WhispererNpcs.boss, queues.com_retaliate_player) {}
-        BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight, died = false) }
+        // A lost soul has no drop table, and an npc without one drops bones (review 14260d13b, 8; Vorkath's spawn the same):
+        // its death still credits the kill (NpcKilledEvent, which soulKilled counts).
+        onNpcQueue(WhispererSpecialNpcs.soul_vulnerable, queues.death) { death.deathNoDrops(this) }
+        // A reset while she is dying (her last player left, logged out or died as the blow landed) waits for her death:
+        // NpcDeath drops and counts only after its sequence, and a reset's sleep removed her in it (review 14260d13b, 3;
+        // BossArena.reset's own isDying guard covers only on-entry bosses). Her death then ends the fight.
+        BossArenas.onReset(KEY) { for (fight in fights.values.toList()) if (!dying(fight)) end(fight, died = false) }
+        // The fragment works only in her fight: one taken out of the arena (teleport, death elsewhere, logout) goes back
+        // to its plain form (review 14260d13b, 4); a login with one still charged (a crash) the same.
+        onPlayerLogout { if (player in charged) charge(player, false) }
+        onPlayerLogin { if (player.vars[WhispererVarbits.allowed] != 0 || holdsActive(player)) charge(player, false) }
         onOpNpc1(WhispererNpcs.figure) { disturb(it.npc) }
         specials = WhispererSpecials(random, npcRepo, npcTypes, locRepo, collision, ::offset, ::inside)
         // As a blow lands: at 0, once, her enrage instead of her death; past a threshold, her next special.
@@ -180,11 +198,15 @@ constructor(
         if (fight.special == null && specials.due(fight.specialsStarted, npc.hitpoints)) fight.specialDue = true
     }
 
-    /** During a special she takes less ("Thralls are unaffected": a hit from no player is left whole). */
+    /**
+     * During a special she takes less; "Thralls are unaffected" (Wiki): a thrall's hit is left whole. ThrallScript queues it
+     * from its owner, so it is told by its Resurrect spell (the hit's secondary obj, as PhantomMuspah's isThrall).
+     */
     private fun hitOnHer(hit: BossHitOnHimEvent) {
         hit.answer()
         val fight = fights[hit.npc] ?: return
         if (fight.special == null) return
+        if (THRALL_SPELLS.any { hit.isSecondaryObj(it) }) return
         val attacker = hit.player ?: return
         hit.damage = specials.reduce(hit.damage, BossRealm.inTwinOfSpec(spec, attacker.coords))
     }
@@ -278,7 +300,7 @@ constructor(
     private fun backToReal(fight: Fight) {
         val (dx, dz) = offset()
         for (p in players.filter { it.isSlotAssigned && BossRealm.inTwinOfSpec(spec, it.coords) }) {
-            registry.relocate(p, p.coords.translate(-dx, -dz))
+            BossRealm.move(registry, p, p.coords.translate(-dx, -dz))
         }
         if (fight.inTwin && fight.npc.isSlotAssigned) moveHer(fight, -dx, -dz)
         fight.inTwin = false
@@ -338,6 +360,9 @@ constructor(
         // Not a permanent spawn: her death removes her, and the figure comes back (sleep).
         val npc = Npc(npcTypes[WhispererNpcs.boss], at)
         npcRepo.add(npc, HER_LIFETIME)
+        // Her target is her script's ([target]): no hunt of the engine's, which would give her a mode and a walk.
+        npc.setHunt(0)
+        hold(npc)
         figures[npc] = figure
         npc.anim(WhispererSeqs.spawn)
         val fight = Fight(npc)
@@ -354,6 +379,7 @@ constructor(
      * at its end both go back. A no-op when already so.
      */
     private fun charge(p: Player, on: Boolean) {
+        if (on) charged += p else charged -= p
         val want = if (on) 1 else 0
         if (p.vars[WhispererVarbits.allowed] != want) VarPlayerIntMapSetter.set(p, WhispererVarbits.allowed, want)
         val from = if (on) WhispererObjs.fragment else WhispererObjs.fragment_active
@@ -363,16 +389,46 @@ constructor(
         if (on) p.mes(PULSE_LINE)
     }
 
+    private fun holdsActive(p: Player): Boolean = p.inv.indices.any { p.inv[it]?.id == WhispererObjs.fragment_active.id }
+
+    /** Charged players who are no longer in her arena (either realm): theirs goes back. */
+    private fun unchargeLeavers() {
+        for (p in charged.toList()) if (!p.isSlotAssigned || !spec.contains(p.coords)) charge(p, false)
+    }
+
     /* The fight */
 
     private fun tick() {
         val now = clock()
-        for (fight in fights.values.toList()) if (!fight.over) step(fight, now)
+        for (fight in fights.values.toList()) {
+            if (fight.over) continue
+            step(fight, now)
+            hold(fight.npc)
+        }
+        if (charged.isNotEmpty()) unchargeLeavers()
     }
+
+    /**
+     * Her turns are this script's: no engine mode. She is a held type (holdInPlace) and each telejump of hers (a special's
+     * place, her realm) clears her mode, so a tick in the wander mode would put her back on her spawn tile (Phantom
+     * Muspah's hops, trace 52461707154): her mode is None after every turn.
+     */
+    private fun hold(npc: Npc) {
+        if (npc.isSlotAssigned && npc.mode != NpcMode.None) npc.mode = NpcMode.None
+    }
+
+    /** Her death has begun: at 0 after her enrage (the first 0 is her enrage, never a death). */
+    private fun dying(fight: Fight): Boolean = fight.npc.isSlotAssigned && fight.enraged && fight.npc.hitpoints <= 0
 
     private fun step(fight: Fight, now: Int) {
         val npc = fight.npc
-        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        if (!npc.isSlotAssigned) {
+            // Gone with no NpcKilledEvent (her killer logged out: no hero, so no event) or by any other way: the fight
+            // ends here, else it would wait for ever and the figure stay away (review 14260d13b, 3).
+            end(fight, died = true)
+            return
+        }
+        if (npc.hitpoints <= 0) return
         npc.actionDelay = maxOf(npc.actionDelay, now + HOLD_TICKS)
         moveTentacles(fight)
         val target = target(fight)
@@ -556,7 +612,7 @@ constructor(
         clearTentacles(fight)
         val (dx, dz) = offset()
         for (p in players.filter { inside(it) }) {
-            if (!BossRealm.inTwinOfSpec(spec, p.coords)) registry.relocate(p, p.coords.translate(dx, dz))
+            if (!BossRealm.inTwinOfSpec(spec, p.coords)) BossRealm.move(registry, p, p.coords.translate(dx, dz))
             p.mes(ENRAGE_LINE)
         }
         fight.nextAttackAt = clock() + ENRAGED_SPEED
@@ -596,6 +652,14 @@ constructor(
     public fun fight(npc: Npc): Fight? = fights[npc]
 
     public companion object {
+        /** The nine Resurrect spells (ThrallScript: the thrall's hit carries its spell). */
+        private val THRALL_SPELLS =
+            listOf(
+                objs.spell_resurrect_lesser_ghost, objs.spell_resurrect_lesser_skeleton, objs.spell_resurrect_lesser_zombie,
+                objs.spell_resurrect_superior_ghost, objs.spell_resurrect_superior_skeleton, objs.spell_resurrect_superior_zombie,
+                objs.spell_resurrect_greater_ghost, objs.spell_resurrect_greater_skeleton, objs.spell_resurrect_greater_zombie,
+            )
+
         public const val KEY: String = "whisperer"
         public const val MAIN: String = "whisperer"
         public const val HIT_HOOK: String = "whisperer_hits"

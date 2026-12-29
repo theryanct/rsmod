@@ -50,3 +50,4 @@ boss	baron	dukesucelluspet	duke_sucellus_pet	2500	duke_sucellus_awake
 boss	nid	araxxorpet	araxxor_pet	3000	araxxor
 boss	muphin	muspahpet	muspah_pet	2500	muspah,muspah_final,muspah_melee,muspah_soulsplit,muspah_teleport
 boss	lilviathan	leviathanpet	leviathan_pet	2500	leviathan
+boss	wisp	whispererpet	whisperer_pet	2000	whisperer,whisperer_melee

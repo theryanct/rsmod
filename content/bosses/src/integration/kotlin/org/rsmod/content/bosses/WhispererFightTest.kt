@@ -240,6 +240,82 @@ class WhispererFightTest {
         }
 
     @Test
+    fun GameTestState.`her screech puts her south of her tile and she stays there`() =
+        fightTest { deps ->
+            val boss = emerge(deps)
+            val fight = fight(boss)
+            val home = boss.spawnCoords
+            fight.rotation = listOf(WhispererSpecials.Kind.Screech, WhispererSpecials.Kind.Seeds, WhispererSpecials.Kind.Souls)
+            boss.hitpoints = WhispererSpecials.THRESHOLDS[0] + 1
+            boss.queueHit(player, 1, HitType.Melee, 1, deps.npcHit)
+            advanceUntil({ fight.special != null }, timeoutTicks = SPECIAL_ROOM) { "no special at ${boss.hitpoints}" }
+            check(fight.special?.kind == WhispererSpecials.Kind.Screech) { "not her screech: ${fight.special?.kind}" }
+            val at = boss.coords
+            check(at != home) { "her screech didn't move her: $at" }
+            repeat(HOLD_TICKS) {
+                advance(ticks = 1)
+                check(boss.coords == at) { "she moved from $at to ${boss.coords} in her screech (her tile $home, mode ${boss.mode})" }
+            }
+        }
+
+    @Test
+    fun GameTestState.`a teleport out of the shadow realm lands where it took them`() =
+        fightTest { deps ->
+            emerge(deps)
+            player.placeAt(FLOOR.translate(TWIN_DX, 0))
+            advance(ticks = 3)
+            check(BossRealm.inTwinOfSpec(spec(), player.coords)) { "not in the twin: ${player.coords}" }
+            allocZoneCollision(AWAY)
+            player.teleport(AWAY)
+            advance(ticks = 3)
+            check(player.coords == AWAY) { "the teleport to $AWAY ended at ${player.coords}" }
+            check(player.inv.none { it?.id == fragmentActive().id }) { "the fragment stayed charged after leaving" }
+        }
+
+    @Test
+    fun GameTestState.`her death goes on when her last player leaves as it lands, and she drops from her own table`() =
+        fightTest { deps ->
+            val boss = emerge(deps)
+            val fight = fight(boss)
+            fight.specialsStarted = WhispererSpecials.THRESHOLDS.size
+            fight.specialsUsed = WhispererSpecials.THRESHOLDS.size
+            boss.hitpoints = 1
+            boss.queueHit(player, 1, HitType.Melee, 1, deps.npcHit)
+            advanceUntil({ fight.enraged }, timeoutTicks = SPECIAL_ROOM) { "no enrage" }
+            boss.hitpoints = 1
+            boss.heroPoints(player, 1)
+            boss.queueHit(player, 1, HitType.Melee, 1, deps.npcHit)
+            advanceUntil({ boss.hitpoints <= 0 }, timeoutTicks = DEATH_TICKS) { "her death never began: ${boss.hitpoints}" }
+            val diedAt = boss.coords
+            // Out of the arena while her death runs: the arena's leave check resets it (every 4 ticks).
+            allocZoneCollision(AWAY)
+            player.teleport(AWAY)
+            advance(ticks = DEATH_TICKS)
+            check(!boss.isSlotAssigned) { "she is still there" }
+            val real = arenaObjs(deps, 0)
+            println("WHISP LOOT AWAY died at $diedAt; real ${real.map { "${it.type}@${it.coords}" }}")
+            // Her table (api/death drop_tables.tsv, 12204): never only bones.
+            check(real.any { it.type != BONES && it.type != CERT_BONES }) { "nothing of her own table: ${real.map { it.type }}" }
+            advance(ticks = WhispererScript.RESPAWN_TICKS + 1)
+            check(figureOf(deps) != null) { "the figure didn't come back after her death" }
+        }
+
+    /**
+     * Seed layout 1 puts two safe seeds (2656,6371 and 2658,6369) under her 3x3 (2656-2658, 6369-6371): a player must be
+     * able to step there, or that layout could never be cleared (review 14260d13b). Walked to by a click, as a player.
+     */
+    @Test
+    fun GameTestState.`a player can walk onto the seed tiles under her`() =
+        fightTest { deps ->
+            val boss = emerge(deps)
+            check(boss.coords == FIGURE_AT) { "she isn't on her tile: ${boss.coords}" }
+            for (tile in UNDER_HER_SEEDS) {
+                player.moveGameClick(tile)
+                advanceUntil({ player.coords == tile }, timeoutTicks = UNDER_WALK_TICKS) { "couldn't walk to $tile under her (at ${player.coords})" }
+            }
+        }
+
+    @Test
     fun GameTestState.`the odd figure waits for a player standing on its tiles`() =
         fightTest { deps ->
             val boss = emerge(deps)
@@ -370,6 +446,16 @@ class WhispererFightTest {
         val SOUTH_OF_HER = CoordGrid(2657, 6368, 0)
         val ZONES_X = listOf(2640, 2648, 2656, 2664)
         val ZONES_Z = listOf(6352, 6360, 6368, 6376, 6384)
+        /** Far from her arena (Varrock square): where a teleport takes the player. */
+        val AWAY = CoordGrid(3213, 3424, 0)
+        /** Seed layout 1's two safe tiles under her 3x3, and the ticks to walk to one. */
+        val UNDER_HER_SEEDS = listOf(CoordGrid(2656, 6371, 0), CoordGrid(2658, 6369, 0))
+        const val UNDER_WALK_TICKS = 12
+        /** Ticks she is watched after a move of hers. */
+        const val HOLD_TICKS = 4
+        /** Obj ids: bones, and their note. */
+        const val BONES = 526
+        const val CERT_BONES = 527
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

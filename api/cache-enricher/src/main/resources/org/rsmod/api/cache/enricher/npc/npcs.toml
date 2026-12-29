@@ -47270,6 +47270,9 @@ examine = 'Dare you face the shadows?'
 attack_anim = 10234
 defend_anim = 10230
 death_anim = 10260
+# The_Whisperer.infobox: elemental weakness Earth, 60% (review 14260d13b, 7).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 60
 
 [[config]]
 npc = 'whisperer_melee'
@@ -47279,6 +47282,9 @@ examine = 'Dare you face the shadows?'
 attack_anim = 10234
 defend_anim = 10230
 death_anim = 10260
+# The_Whisperer.infobox: elemental weakness Earth, 60% (review 14260d13b, 7).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 60
 
 [[config]]
 npc = 'whisperer_quest'
