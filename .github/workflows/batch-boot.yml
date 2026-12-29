@@ -694,6 +694,7 @@ jobs:
         run: python3 -I tools/rail/s1_runner_test.py
 
       # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
+      # 12-29 (#458): the shop and cooking generators' own tests too; no workflow ran tools/shops or tools/skills.
       - name: Metrics fixtures (M1)
         id: check_metrics_fixtures_m1
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
@@ -701,6 +702,7 @@ jobs:
           python3 -I tools/ci/cache_prune.py --self-test
           python3 -I tools/ci/metrics_ci_test.py
           python3 -I tools/rail/metrics_local_test.py
+          python3 -I tools/shops/test_store_versions.py && python3 -I tools/skills/test_cooking_manual_rows.py
 
       # Release events (12-23): the release count, its evidence, the SHIP status and the round start, each with a fake gh.
       - name: Release events fixtures
