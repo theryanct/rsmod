@@ -151,6 +151,7 @@ constructor(
         bind(PpLocs.antechamber_exit, 1) { telejump(OUTSIDE) }
         onPlayerSoftTimer(PpTimers.tick) { player.runTick() }
         onPlayerQueue(PpQueues.eject) { telejump(OUTSIDE) }
+        onPlayerQueue(PpQueues.sarcophagus) { pushLid() }
         onPlayerLogout { player.logoutRun() }
         onPlayerLogin { player.loginCheck() }
     }
@@ -427,27 +428,33 @@ constructor(
 
     /* Sarcophagus */
 
-    private suspend fun ProtectedAccess.openSarcophagus() {
+    // Wiki "Sarcophagus (Pyramid Plunder)": "you will automatically keep attempting to open it until
+    // successful". Each push is a weak queue, so a click, the run's end (its eject is a strong queue),
+    // death or a logout stops the attempts; nothing holds the player.
+    private fun ProtectedAccess.openSarcophagus() {
+        if (runs[player] == null) return
+        anim(PpSeqs.push)
+        weakQueue(PpQueues.sarcophagus, PUSH_TICKS)
+    }
+
+    private fun ProtectedAccess.pushLid() {
         val run = runs[player] ?: return
+        if (!player.coords.inTombRooms() || player.vars[PpVarbits.sarcophagus_state] != 0) return
         val r = run.room - 1
-        // Wiki "Sarcophagus (Pyramid Plunder)": "low = 80 - roomThievingLevel; high = 270 - roomThievingLevel"
-        // (21 in room 1 up to 91 in room 8), and "you will automatically keep attempting to open it until
-        // successful" (walking off stops it).
+        // Wiki: "low = 80 - roomThievingLevel; high = 270 - roomThievingLevel" (21 in room 1 up to 91 in room 8).
         val roomLevel = MIN_THIEVING + r * 10
-        while (true) {
+        if (!statRandom(stats.strength, 80 - roomLevel, 270 - roomLevel, 0)) {
             anim(PpSeqs.push)
-            delay(3)
-            if (statRandom(stats.strength, 80 - roomLevel, 270 - roomLevel, 0)) {
-                setVarbit(PpVarbits.sarcophagus_state, 1)
-                xp(stats.strength, SARCOPHAGUS_XP[r].toDouble())
-                // Desert Easy: "Open the Sarcophagus in the first room of Pyramid Plunder."
-                if (run.room == 1) diaries.complete(player, DiaryTask.DesertSarcophagus)
-                if (random.of(9) < run.room) {
-                    mes("A mummy rises from the sarcophagus!")
-                    spawnHostile(run, PpNpcs.mummies[random.of(PpNpcs.mummies.size)])
-                }
-                return
-            }
+            weakQueue(PpQueues.sarcophagus, PUSH_TICKS)
+            return
+        }
+        setVarbit(PpVarbits.sarcophagus_state, 1)
+        xp(stats.strength, SARCOPHAGUS_XP[r].toDouble())
+        // Desert Easy: "Open the Sarcophagus in the first room of Pyramid Plunder."
+        if (run.room == 1) diaries.complete(player, DiaryTask.DesertSarcophagus)
+        if (random.of(9) < run.room) {
+            mes("A mummy rises from the sarcophagus!")
+            spawnHostile(run, PpNpcs.mummies[random.of(PpNpcs.mummies.size)])
         }
     }
 
@@ -545,6 +552,8 @@ constructor(
         const val ENTRANCE_MINUTES = 25
         const val PYRAMID_DOOR_XP = 20.0
         const val TRAP_XP = 10.0
+        /** The push before each roll (the old loop's 3 ticks; the Wiki gives "a few ticks"). */
+        const val PUSH_TICKS = 3
         const val HOSTILE_TICKS = 300
         const val GROUND_TICKS = 200
 
@@ -708,4 +717,7 @@ internal object PpNpcSpawns : MapNpcSpawnBuilder() {
 internal object PpQueues : QueueReferences() {
     /** Custom (ui range 65303): out through the north door when the run times out. */
     val eject = find("ntk_plunder_eject")
+
+    /** Custom (ui range 65306): the next push on a sarcophagus lid. */
+    val sarcophagus = find("ntk_plunder_sarcophagus")
 }
