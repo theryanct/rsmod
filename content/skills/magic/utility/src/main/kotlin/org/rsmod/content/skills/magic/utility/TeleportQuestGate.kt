@@ -33,6 +33,8 @@ public object TeleportQuestVarBits : VarBitReferences() {
     public val rfd_awowogei = find("hundred_ilm_quest")
     public val client_of_kourend = find("veos_progress")
     public val twilights_promise = find("vmq2")
+    public val desert_treasure = find("deserttreasure")
+    public val lunar_diplomacy = find("lunar_quest_main")
 }
 
 public object TeleportQuestVarps : VarpReferences() {
