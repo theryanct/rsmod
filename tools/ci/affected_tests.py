@@ -24,6 +24,8 @@ A release runs only the tests it touches (2026-12-19); the daily run on main run
   sweeps    sweeps.tsv: the tests that read whole folders or every script, by the kind of file that changed. They come on
             top: a file that leads to nothing else still runs everything.
   must      must_pick.tsv: a test the daily run found red after the search had missed it, with the path that broke it.
+  boss      a boss's spec (content/bosses/specs/<key>.toml) or code folder (content/bosses/.../bosses/<pkg>/): his own
+            *Fight/Route/Kill/Gates/Drops Test classes in every module (r69's run 52454336640: PhantomMuspahRouteTest).
   static    documents, tools, other workflows, unit tests: the static checks and unit tests cover them.
   (none)    no rule knows the file, or its rule leads to no test at all: everything runs.
 Everything also runs when the picks are more than two thirds of all test time (test_times.tsv): a large bundle.
@@ -531,6 +533,51 @@ def limits():
     return out
 
 
+BOSS_CODE_RX = re.compile(r"content/bosses/src/main/kotlin/org/rsmod/content/bosses/(\w+)/")
+BOSS_OWN_RX = re.compile(r"\w+(?:Fight|Route|Kill|Gates|Drops)Test")
+
+
+BOSS_SHARED = {"spec", "toolkit", "schema"}  # code and specs of every boss, no boss of their own
+BOSS_WORDS = {"quest", "first", "second", "form", "female"}  # in one key, but no boss's name
+
+
+def boss_keys():
+    """Every boss name the repo has: (its spec keys, its boss code folders), each without the shared ones."""
+    out = []
+    for d, strip in (("content/bosses/specs", ".toml"), ("content/bosses/src/main/kotlin/org/rsmod/content/bosses", "")):
+        try:
+            names = {n[:-len(strip)] if strip else n for n in os.listdir(d) if (n.endswith(strip) if strip else os.path.isdir(os.path.join(d, n)))}
+        except OSError:
+            names = set()
+        out.append(frozenset(names - BOSS_SHARED))
+    return tuple(out)
+
+
+def boss_tokens(c, keys=None):
+    """The name tokens (lower case) of the boss whose spec or code folder c is in; () for any other file. The whole key
+    with no "_", and each word of 4+ letters that no other boss key has (giant, moon, king, dragon are no one's name).
+    kril_tsutsaroth.toml -> kril, kriltsutsaroth, tsutsaroth; bosses/muspah/PhantomMuspah.kt -> muspah."""
+    m = BOSS_SPEC_RX.fullmatch(c) or BOSS_CODE_RX.match(c)
+    if not m or m.group(1) in BOSS_SHARED:
+        return ()
+    key = m.group(1)
+    specs, folders = boss_keys() if keys is None else keys
+    shared = set()  # a word in two spec keys, or in two folders (a boss's spec and his folder are one boss)
+    for group in (specs | ({key} if BOSS_SPEC_RX.fullmatch(c) else set()), folders | ({key} if BOSS_CODE_RX.match(c) else set())):
+        seen = set()
+        for k in group:
+            for w in set(k.lower().split("_")):
+                (shared if w in seen else seen).add(w)
+    words = {w for w in key.lower().split("_") if len(w) >= 4 and w not in shared and w not in BOSS_WORDS}
+    joined = key.lower().replace("_", "")
+    return tuple(sorted(words | ({joined} if len(joined) >= 4 else set())))  # "me", "kq": in too many class names
+
+
+def boss_own(cls, tokens):
+    """Is the test class (simple name) one of the boss's own: a *Fight/Route/Kill/Gates/Drops Test naming a token."""
+    return bool(tokens) and bool(BOSS_OWN_RX.fullmatch(cls)) and any(t in cls.lower() for t in tokens)
+
+
 def must_picks():
     """[(path, test class, why)] of must_pick.tsv."""
     p = os.path.join(HERE, "must_pick.tsv")
@@ -659,6 +706,7 @@ def select(base, changed, src):
         """Item A: rows keyed to their own npc (or obj, loc)."""
         named(names, label, own=True)
 
+    all_keys = None  # boss_keys(), read once when a boss file changed
     for c in changed:
         now[0] = c
         for path, cls, why in must_picks():
@@ -666,6 +714,13 @@ def select(base, changed, src):
                 for p, cl in tests.items():
                     if cls in cl:
                         pick(p, f"must: {why}")
+        if BOSS_SPEC_RX.fullmatch(c) or BOSS_CODE_RX.match(c):
+            all_keys = all_keys if all_keys is not None else boss_keys()
+        tokens = boss_tokens(c, all_keys) if all_keys is not None else ()
+        if tokens:  # only adds picks: a boss with no such test picks nothing more
+            for p, cl in tests.items():
+                if any(boss_own(x.split(".")[-1], tokens) for x in cl):
+                    pick(p, f"boss: {c}: his own tests ({', '.join(tokens)})")
         m, name = module_of(c), os.path.basename(c)
         data = c.endswith((".toml", ".tsv", ".json", ".sym", ".dialogue", ".journal", ".txt")) and c.startswith(("api/", "content/", "server/", ".data/"))
         narrow = narrow_shared(base, c) if m == "content/quests" else None

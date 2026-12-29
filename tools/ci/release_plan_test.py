@@ -331,6 +331,60 @@ def gate_2b_cases(d):
     yield f"gate on git: ... a cleared row beside a real gate file still runs everything {got}", [p for p, _ in got] == ["tools/ci/release_count.py"]
 
 
+def boss_own_cases(d):
+    """12-29 (manager; r69's run 52454336640: PhantomMuspahRouteTest red, a changed muspah/ folder had not picked it): a
+    boss's spec or code folder picks his own *Fight/Route/Kill/Gates/Drops Test classes in every module. Only adds."""
+    game = Game(d)
+    boss, bt = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/", "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/"
+    files = {
+        "content/bosses/specs/phantom_nine.toml": '[npc]\nmain = "phantom_nine"\n',
+        "content/bosses/specs/lonely_boss.toml": '[npc]\nmain = "lonely_boss"\n',
+        "content/bosses/specs/giant_one.toml": '[npc]\nmain = "giant_one"\n',
+        "content/bosses/specs/giant_two.toml": '[npc]\nmain = "giant_two"\n',
+        boss + "nine/Nine.kt": "package org.rsmod.content.bosses.nine\nobject Nine\n",
+        boss + "toolkit/Kit.kt": "package org.rsmod.content.bosses.toolkit\nobject Kit\n",
+        bt + "NineReachFightTest.kt": "package org.rsmod.content.bosses\nclass NineReachFightTest" + T,
+        PT + "PhantomNineRouteTest.kt": "package org.rsmod.content.quests.playthrough\nclass PhantomNineRouteTest" + T,
+        PT + "GiantTwoRouteTest.kt": "package org.rsmod.content.quests.playthrough\nclass GiantTwoRouteTest" + T,
+        PT + "NineHelperTest.kt": "package org.rsmod.content.quests.playthrough\nclass NineHelperTest" + T,
+        PT + "KitRouteTest.kt": "package org.rsmod.content.quests.playthrough\nclass KitRouteTest" + T,
+    }
+    git(d, "checkout", "-q", "-f", "base")
+    for p, t in files.items():
+        put(d, p, t)
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "bosses")
+    first, rows, _ = game.choose({"content/bosses/specs/phantom_nine.toml": '[npc]\nmain = "phantom_nine"\nhp = 2\n'})
+    yield (f"boss: his changed spec picks his own tests in both modules (bosses and quests) {sorted(rows)}",
+           first.startswith("mode=affected") and "PhantomNineRouteTest" in rows and "NineReachFightTest" in rows
+           and rows["PhantomNineRouteTest"].startswith("boss: "))
+    yield "boss: ... and not a test that is no Fight/Route/Kill/Gates/Drops test, nor another boss's", (
+        "NineHelperTest" not in rows and "GiantTwoRouteTest" not in rows)
+    first, rows, _ = game.choose({boss + "nine/Nine.kt": files[boss + "nine/Nine.kt"] + "// reach\n"})
+    yield (f"boss: his code folder (r69's muspah/ shape) picks his route test in the quests module {sorted(rows)}",
+           first.startswith("mode=affected") and rows.get("PhantomNineRouteTest", "").startswith("boss: ")
+           and rows.get("NineReachFightTest", "").startswith(("boss: ", "module: ")))
+    first, rows, out = game.choose({"content/bosses/specs/lonely_boss.toml": '[npc]\nmain = "lonely_boss"\nhp = 2\n'})
+    yield (f"boss: a boss without own tests doesn't fail the picker, and picks nothing more {sorted(rows)}",
+           first.startswith("mode=affected") and not any(r.startswith("boss: ") for r in rows.values()))
+    first, rows, _ = game.choose({"content/bosses/specs/giant_one.toml": '[npc]\nmain = "giant_one"\nhp = 2\n'})
+    yield (f"boss: a word two bosses share (giant) is no one's name: giant_one does not pick GiantTwoRouteTest {sorted(rows)}",
+           "GiantTwoRouteTest" not in rows)
+    first, rows, _ = game.choose({boss + "toolkit/Kit.kt": files[boss + "toolkit/Kit.kt"] + "// x\n"})
+    yield "boss: the shared toolkit/ folder is no boss: KitRouteTest is not picked by this rule", (
+        not rows.get("KitRouteTest", "").startswith("boss: "))
+    keys = (frozenset({"phantom_muspah", "kril_tsutsaroth", "giant_mole", "giant_roc", "me"}), frozenset({"muspah", "kq"}))
+    yield "boss: tokens: phantom_muspah's spec -> muspah, phantom, phantommuspah (his folder is the same boss)", (
+        at.boss_tokens("content/bosses/specs/phantom_muspah.toml", keys) == ("muspah", "phantom", "phantommuspah"))
+    yield "boss: tokens: giant_roc -> giantroc only; me and kq -> none (too short to be a name in a class)", (
+        at.boss_tokens("content/bosses/specs/giant_roc.toml", keys) == ("giantroc",)
+        and at.boss_tokens("content/bosses/specs/me.toml", keys) == ()
+        and at.boss_tokens("content/bosses/src/main/kotlin/org/rsmod/content/bosses/kq/Kq.kt", keys) == ())
+    yield "boss: own = a *Fight/Route/Kill/Gates/Drops Test naming a token", (
+        at.boss_own("PhantomMuspahRouteTest", ("muspah",)) and at.boss_own("MuspahReachFightTest", ("muspah",))
+        and not at.boss_own("MuspahHelperTest", ("muspah",)) and not at.boss_own("PhantomMuspahRouteTest", ()))
+
+
 def standard_real(src):
     """The real standard_set.txt against the real source: every name is a declared test class of its modules."""
     picks, bad = at.standard_picks(src)
@@ -2569,6 +2623,8 @@ def main():
         cases += list(tools_only_cases(Game(d)))
     with tempfile.TemporaryDirectory() as d:
         cases += list(gate_2b_cases(d))
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(boss_own_cases(d))
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
     with tempfile.TemporaryDirectory() as d:
