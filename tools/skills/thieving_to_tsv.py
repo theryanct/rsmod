@@ -123,6 +123,9 @@ def loot(text, start):
 
 entries = []
 for title, text in sorted(pages.items()):
+    # Wikitext commented out on the page is not the page (#1220): the Gnome chart once came from an old
+    # commented-out {{Skilling success chart}} (33/140) instead of the live one (43/175).
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     for pos, body in templates(text, "Thieving info"):
         info = fields(strip_nested(body))
         kind = info.get("type", "").lower()
