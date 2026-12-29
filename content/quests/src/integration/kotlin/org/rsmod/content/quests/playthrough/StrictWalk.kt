@@ -8,6 +8,7 @@ import java.util.PriorityQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.registry.loc.LocRegistry
@@ -710,7 +711,7 @@ internal class StrictWalker(
     private fun plan(from: CoordGrid, goal: StrictGoal, transports: Boolean): Plan? {
         val tl = goal.target.level
         val tx = goal.target.x
-        val tz = fold(goal.target.z)
+        val tz = goal.target.z
         val g = HashMap<Int, Int>()
         val parent = HashMap<Int, Int>()
         val via = HashMap<Int, TransportEdge>()
@@ -826,7 +827,15 @@ internal class StrictWalker(
     /** The underground (z >= 6400) folded onto the surface above it, for the heuristic. */
     private fun fold(z: Int): Int = if (z >= UNDERGROUND_Z) z - UNDERGROUND_Z else z
 
-    private fun heuristic(x: Int, z: Int, tx: Int, tz: Int): Int = max(abs(x - tx), abs(fold(z) - tz))
+    /**
+     * A lower bound under both readings of z: walking ([z] - [tz] as it is) or by a way between the
+     * underground and the surface above it (both folded). The folded one alone overestimates inside an
+     * area that spans z 6400, as the Lassar undercity does (z ~6353-6440): there a tile at 6435 folds to
+     * 35 while a goal at 6390 stays, h ~6355 for a true ~45, and the search ran to its cap
+     * (rsmod-backlog#1704).
+     */
+    private fun heuristic(x: Int, z: Int, tx: Int, tz: Int): Int =
+        max(abs(x - tx), min(abs(z - tz), abs(fold(z) - fold(tz))))
 
     private fun walkable(x: Int, z: Int, level: Int): Boolean =
         real.isZoneAllocated(x, z, level) &&
