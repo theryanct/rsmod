@@ -32,7 +32,9 @@ public val Npc.lastAttackingPlayerUid: PlayerUid?
     get() = aggressivePlayer
 
 public fun Npc.canRetaliate(): Boolean {
-    if (actionDelay + constants.combat_activecombat_delay < currentMapClock) {
+    // Compared on the clock's side: `actionDelay + delay` overflows for a held npc (actionDelay = Int.MAX_VALUE),
+    // which made it look long idle and retaliate on every hit.
+    if (actionDelay < currentMapClock - constants.combat_activecombat_delay) {
         return true
     }
     return mode != NpcMode.OpPlayer2 && mode != NpcMode.ApPlayer2 && mode != NpcMode.PlayerEscape
