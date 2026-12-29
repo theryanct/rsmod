@@ -15,6 +15,8 @@ dependencies {
     implementation(projects.content.generic.genericPoison)
     // WildernessLevel: the one Wilderness check every teleport shares.
     implementation(projects.content.other.teleportJewellery)
+    // Wine of Zamorak taken by hand (ObjTakenEvent).
+    implementation(projects.api.objPlugin)
     // TelegrabTargetTest drives Telekinetic Grab through the real OpObjTHandler.
     integrationImplementation(libs.rsprot.api)
     integrationImplementation(libs.guice)
