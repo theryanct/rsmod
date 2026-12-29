@@ -26,11 +26,19 @@ done
 SL=$Q/quest_speclint.py
 if [ -f $SL ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then run $SL --all --repo .; fi
 [ -f $Q/quest_spec_tools_test.py ] && run $Q/quest_spec_tools_test.py
-# Grade every spec against the local OSRS Wiki cache in $WIKI_CACHE (local only: CI has no Wiki cache).
-# Ship gate: >= 90, no missing_step/wrong_reward. Skipped when WIKI_CACHE is unset or not a directory.
+# Grade each spec changed against origin/main with the local OSRS Wiki cache (rsmod-backlog#1440, manager 12-28).
+# Ship gate: >= 90, no missing_step/wrong_reward; a changed spec below it is red. The cache: $WIKI_CACHE when set (set but
+# empty = off, as ticket_checks.py sets it), else ~/code/wiki-cache. None there (CI): a warning naming the changed specs,
+# no red. The six specs failing on main today: #1694.
 GR=$Q/quest_grade.py
-if [ -f $GR ] && [ -n "${WIKI_CACHE:-}" ] && [ -d "$WIKI_CACHE" ]; then for spec in content/quests/specs/*.toml; do [ -f "$spec" ] && run $GR "$spec" --repo .; done
-else echo "[skip] quest_grade: set WIKI_CACHE to a Wiki cache directory to grade specs"; fi
+WC=${WIKI_CACHE-$HOME/code/wiki-cache}
+specs=$(git diff --name-only --diff-filter=AMR origin/main -- 'content/quests/specs/*.toml' 2>/dev/null)
+if [ ! -f $GR ]; then :
+elif [ -n "$WC" ] && [ -d "$WC" ]; then
+  n=0; for spec in $specs; do [ -f "$spec" ] && { run $GR "$spec" --repo . --wiki "$WC"; n=$((n+1)); }; done
+  echo "[0] quest_grade: $n changed spec(s) graded with $WC"
+elif [ -n "$specs" ]; then echo "::warning::quest_grade: changed spec(s) not graded (no Wiki cache): $(echo $specs)"
+else echo "[skip] quest_grade: no Wiki cache, and no spec changed against origin/main"; fi
 # Not a CI lint: kotlin.test is not on the integration classpath (a kotlin.test import fails the integration compile).
 kt=$(git grep -n "^import kotlin.test" -- 'content/**/integration/**/*.kt' 'api/**/integration/**/*.kt' 2>/dev/null)
 if [ -n "$kt" ]; then echo "[1] kotlin.test import (use org.junit.jupiter.api.Assertions):"; echo "$kt"; rc=1; else echo "[0] kotlin_test_imports"; fi

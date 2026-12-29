@@ -44,7 +44,7 @@ def mkrepo(steps, allow=WIKI_ALLOW, files=None):
 
 def run(d, *args, env=None):
     e = dict(os.environ)
-    e.pop("WIKI_CACHE", None)
+    e["WIKI_CACHE"] = ""  # off: unset now means ~/code/wiki-cache (#1440)
     e.pop("GITHUB_REF", None)
     e.update(env or {})
     r = subprocess.run([PY, "-I", os.path.join(HERE, "local_check.py"), "--root", d] + list(args),
@@ -310,6 +310,77 @@ def case_wiki_unallowed():
     return rc == 1 and has(out, "needs WIKI_CACHE and is not in")
 
 
+# rsmod-backlog#1440: the specs changed against origin/main are graded (a stub grader: red when the spec says "bad").
+# It also writes graded.txt (spec, then the --wiki value), as a green step's output is not printed.
+GRADE_STUB = ("import sys\nprint('GRADED', sys.argv[1], sys.argv[-1])\n"
+              "open('graded.txt', 'a').write(sys.argv[1] + ' ' + sys.argv[-1] + '\\n')\n"
+              "sys.exit(1 if 'bad' in open(sys.argv[1]).read() else 0)\n")
+
+
+def graded(d):
+    p = os.path.join(d, "graded.txt")
+    return open(p).read().replace("\\", "/") if os.path.exists(p) else ""
+
+
+def wiki_repo(changed):
+    """A repo whose origin/main has two specs; then [changed] ({path: body}) committed on top."""
+    d = mkrepo(OK, files={"content/quests/specs/old.toml": "good\n", "content/quests/specs/kept.toml": "bad\n",
+                          "tools/quest-check/quest_grade.py": GRADE_STUB})
+    subprocess.run(["git", "-C", d, "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+    for p, body in changed.items():
+        put(d, p, body)
+    for cmd in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "y"]):
+        subprocess.run(["git", "-C", d] + cmd, check=True, capture_output=True)
+    wiki = tempfile.mkdtemp(prefix="lc-wiki-")
+    TMP.append(wiki)
+    return d, wiki
+
+
+def case_wiki_grades_only_changed_specs():
+    d, wiki = wiki_repo({"content/quests/specs/new.toml": "good\n"})
+    rc, out = run(d, "--no-cache", env={"WIKI_CACHE": wiki})
+    g = graded(d)
+    return (rc == 0 and g == f"content/quests/specs/new.toml {wiki}\n".replace("\\", "/")
+            and has(out, "LOCAL-CHECK ok rc=0", "Quest spec Wiki grade (local)"))
+
+
+def case_wiki_changed_spec_below_bar_is_red():
+    """Must fail: a changed spec below the bar, even when a later one passes (the loop's rc, not the last spec's)."""
+    d, wiki = wiki_repo({"content/quests/specs/a_bad.toml": "bad\n", "content/quests/specs/z_good.toml": "good\n"})
+    rc, out = run(d, "--no-cache", env={"WIKI_CACHE": wiki})
+    return rc == 1 and has(out, "GRADED content/quests/specs/a_bad.toml", "GRADED content/quests/specs/z_good.toml",
+                           "RED rc=1", "Quest spec Wiki grade (local)")
+
+
+def case_wiki_default_is_home_code_wiki_cache():
+    """WIKI_CACHE unset: ~/code/wiki-cache ($HOME's) is the cache."""
+    d, _ = wiki_repo({"content/quests/specs/new.toml": "good\n"})
+    home = tempfile.mkdtemp(prefix="lc-home-")
+    TMP.append(home)
+    os.makedirs(os.path.join(home, "code", "wiki-cache"))
+    e = dict(os.environ, HOME=home)
+    e.pop("WIKI_CACHE", None)
+    e.pop("GITHUB_REF", None)
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "local_check.py"), "--root", d, "--no-cache"],
+                       capture_output=True, text=True, env=e)
+    want_line = "content/quests/specs/new.toml " + os.path.join(home, "code", "wiki-cache").replace("\\", "/") + "\n"
+    return r.returncode == 0 and graded(d) == want_line
+
+
+def case_wiki_none_warns_on_changed_spec():
+    """No Wiki cache (CI): the grade is skipped as allowed, no red, and a warning names the changed spec."""
+    d, _ = wiki_repo({"content/quests/specs/new.toml": "bad\n"})
+    rc, out = run(d, "--no-cache")
+    return (rc == 0 and has(out, "LOCAL-CHECK SKIP", "::warning::Quest spec Wiki grade (local): 1 changed quest spec(s)",
+                            "content/quests/specs/new.toml") and not graded(d))
+
+
+def case_wiki_none_no_changed_spec_no_warning():
+    d, _ = wiki_repo({"tools/other.txt": "x\n"})
+    rc, out = run(d, "--no-cache")
+    return rc == 0 and "::warning::" not in out and not graded(d)
+
+
 def mkcache(d, archives=(0, 2), drop=None, empty_dat=False):
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "main_file_cache.dat2"), "wb").write(b"" if empty_dat else b"\x01" * 520)
@@ -406,7 +477,7 @@ def case_check_sh_passes_exit():
         put(d, "tools/ci/base_checks.py", BASE_STUB)
         put(d, "tools/ci/bundle_shape.py", SHAPE_STUB)
     e = dict(os.environ)
-    e.pop("WIKI_CACHE", None)
+    e["WIKI_CACHE"] = ""  # off: unset now means ~/code/wiki-cache (#1440)
     bash = lc.find_bash()
     r1 = subprocess.run([bash, "tools/rail/check.sh", "--no-cache"], cwd=good, capture_output=True, text=True, env=e)
     r2 = subprocess.run([bash, "tools/rail/check.sh", "--no-cache"], cwd=bad, capture_output=True, text=True, env=e)
@@ -441,7 +512,7 @@ def case_check_sh_takes_turns():
         shutil.copytree(d, repo)
         put(outer, "rsmod-build-scripts/heavy.py", HEAVY_STUB)
         e = dict(os.environ, STUB_BASH=lc.find_bash())
-        e.pop("WIKI_CACHE", None)
+        e["WIKI_CACHE"] = ""  # off: unset now means ~/code/wiki-cache (#1440)
         e.pop("HEAVY_HELD", None)
 
         def check(*args, **env):
@@ -463,7 +534,7 @@ def case_check_sh_no_pathconv():
     put(d, "tools/ci/base_checks.py", BASE_STUB)
     put(d, "tools/ci/bundle_shape.py", SHAPE_STUB)
     e = dict(os.environ, MSYS_NO_PATHCONV="1", MSYS2_ARG_CONV_EXCL="*")
-    e.pop("WIKI_CACHE", None)
+    e["WIKI_CACHE"] = ""  # off: unset now means ~/code/wiki-cache (#1440)
     e.pop("LOCAL_CHECK_BASH", None)
     r = subprocess.run([lc.find_bash(), "tools/rail/check.sh", "--no-cache"], cwd=d, capture_output=True,
                        text=True, env=e)
@@ -687,6 +758,11 @@ CASES = [
     ("fail: no boot job", case_no_boot_job),
     ("fail: a kotlin.test import (local extra)", case_kotlin_test_import),
     ("fail: the Wiki grade without WIKI_CACHE needs an allow row", case_wiki_unallowed),
+    ("wiki: only the specs changed against origin/main are graded, with that cache", case_wiki_grades_only_changed_specs),
+    ("wiki (must-fail): a changed spec below the bar is red, even before a passing one", case_wiki_changed_spec_below_bar_is_red),
+    ("wiki: WIKI_CACHE unset reads ~/code/wiki-cache", case_wiki_default_is_home_code_wiki_cache),
+    ("wiki: no cache (CI) skips with a warning naming the changed spec, no red", case_wiki_none_warns_on_changed_spec),
+    ("wiki: no cache and no changed spec: no warning", case_wiki_none_no_changed_spec_no_warning),
     ("pass: a missing cache is copied (not linked) from RSMOD_CACHE", case_cache_copied),
     ("fail: no cache anywhere runs nothing", case_cache_missing_everywhere),
     ("fail: no RSMOD_CACHE set and no cache: no default path", case_cache_no_source_set),
