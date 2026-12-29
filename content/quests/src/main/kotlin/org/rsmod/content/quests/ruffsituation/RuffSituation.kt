@@ -191,6 +191,10 @@ constructor(
                 restoreLostPuppies(player)
                 section(npc, "Talking to Talia again with two puppies")
             }
+            // The Wiki's mid-quest talks (rsmod-backlog#1495): "I met up with Gertrude." once she has
+            // pointed you to Varrock, "I've got an update." once the den shows the puppies are gone.
+            stage in STRAY until DEN_DONE -> section(npc, "Talking to Talia again (2)")
+            stage >= DEN_DONE -> section(npc, "Talking to Talia again (3)")
             else -> section(npc, "Talking to Talia after starting the quest")
         }
     }

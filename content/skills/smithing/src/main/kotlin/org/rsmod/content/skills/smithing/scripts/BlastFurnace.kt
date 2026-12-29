@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseSmithingLvl
@@ -279,34 +280,185 @@ constructor(
         return nowFeeSeconds() < player.vars[BfVarps.foreman_until]
     }
 
+    // Wiki "Transcript:Blast Furnace Foreman", standard dialogue and the right-click Pay option. Not
+    // built: the Blast Furnace Plan interface he opens while explaining, and the chromium ingot option.
     private suspend fun ProtectedAccess.talkForeman(npc: Npc) {
-        // Authored (not Wiki): short foreman lines.
         startDialogue(npc) {
-            if (player.baseSmithingLvl >= FREE_LEVEL) {
-                chatNpc(neutral, "You know your way around a forge. Use the furnace as you like.")
-                // Fremennik Hard: "Obtain the Blast Furnace Foreman's permission to use the Blast
-                // Furnace for free." (Wiki: 60 Smithing, then talk to him).
-                diaries.complete(player, DiaryTask.FremennikFreeBlastFurnace)
-            } else {
-                chatNpc(neutral, "Below level $FREE_LEVEL Smithing you pay me ${"%,d".format(FEE)} coins for ten minutes on the furnace.")
+            chatNpc(angry, "You! Get to work!")
+            if (!choice2("What?", true, "Okay.", false)) {
+                chatPlayer(neutral, "Okay.")
+                return@startDialogue
+            }
+            chatPlayer(quiz, "What?")
+            chatNpc(neutral, "You are here to help work the blast furnace, aren't you?")
+            val pick =
+                choice4(
+                    "What's the blast furnace?", 1,
+                    "How can I help work the blast furnace?", 2,
+                    "Can I use the furnace to smelt ore?", 3,
+                    "Maybe some other time.", 4,
+                )
+            val next =
+                if (pick != 1) {
+                    pick
+                } else {
+                    chatPlayer(quiz, "What's the blast furnace?")
+                    chatNpc(happy, "The blast furnace is the pinnacle of dwarven metal- processing! Ore goes in the top and comes out as metal bars almost at once! And it's so efficient it only takes half as much coal to purify it as a regular furnace.")
+                    chatNpc(neutral, "But we've got a bit of a labour shortage at the moment, which is why I have to rely on immigrant workers to keep the furnace going. So, are you here to start work?")
+                    choice3(
+                        "How can I help work the blast furnace?", 2,
+                        "Can I use the furnace to smelt ore?", 3,
+                        "Maybe some other time.", 4,
+                    )
+                }
+            when (next) {
+                2 -> foremanHelp()
+                3 -> foremanSmelt()
+                else -> foremanLater()
             }
         }
     }
 
-    private suspend fun ProtectedAccess.payForeman(npc: Npc) {
-        if (player.baseSmithingLvl >= FREE_LEVEL) {
-            startDialogue(npc) { chatNpc(neutral, "You don't need to pay me; you're skilled enough already.") }
+    private suspend fun Dialogue.foremanHelp() {
+        chatPlayer(quiz, "How can I help work the blast furnace?")
+        chatNpc(neutral, "The blast furnace will only work if there is a group of people keeping it going. Let me explain...")
+        chatNpc(neutral, "Firstly, the stove needs to be kept filled with coal. If this runs out the furnace will not work.")
+        chatNpc(neutral, "Secondly, someone needs to operate the pump that keeps the hot air blast circulating through the furnace.")
+        chatNpc(neutral, "Thirdly, someone needs to keep an eye on the temperature gauge. They should tell the pumper to start or stop so that the temperature stays in the right range.")
+        chatNpc(neutral, "Lastly, someone needs to be on the pedals to power the conveyor belt that puts ore into the furnace.")
+        chatNpc(neutral, "Someone will also need to be on standby with a hammer in case the machine breaks!")
+        chatNpc(neutral, "While that's going, anyone else can put their ore on the conveyor belt to have it smelted.")
+        when (choice3("So what do I get out of it?", 1, "Okay I'll get to work.", 2, "Maybe some other time.", 3)) {
+            1 -> foremanReward()
+            2 -> foremanWork()
+            else -> foremanLater()
+        }
+    }
+
+    private suspend fun Dialogue.foremanReward() {
+        chatPlayer(quiz, "So what do I get out of it?")
+        chatNpc(happy, "Keeping the furnace going is valuable experience in itself!")
+        chatNpc(neutral, "Keeping the stove alight will train your Firemaking, working the pump will train your Strength, pedalling the conveyor belt will train your Agility and repairing the furnace will train Crafting.")
+        chatNpc(neutral, "Plus, everyone working the furnace will get a bit of experience in Smithing whenever anyone smelts ore in it.")
+        when (choice3("So I don't actually get paid then?", 1, "Okay, I'll get to work.", 2, "Maybe some other time.", 3)) {
+            1 -> {
+                chatPlayer(quiz, "So I don't actually get paid then?")
+                chatNpc(angry, "I offer you the privilege of working on the greatest example of dwarven engineering and you want to be PAID?")
+                chatNpc(neutral, "If you co-operate with a group of people you can all get your smelting done pretty quickly. Or perhaps some humans who need to do some smelting will pay you, since you humans are all so obsessed with money.")
+                val pick =
+                    choice3(
+                        "Okay, I'll get to work.", 2,
+                        "Maybe some other time.", 3,
+                        "No wonder you have a labour shortage if you don't pay your workers!", 1,
+                    )
+                if (pick == 1) {
+                    chatPlayer(angry, "No wonder you have a labour shortage if you don't pay your workers!")
+                    chatNpc(neutral, "What would be the point of making money if I gave it all away to menial workers?")
+                    chatNpc(shifty, "I mean... Money isn't important! What about the greater glory of dwarven engineering? What about the satisfaction of helping others? What about the XP?")
+                    if (choice2("Okay, I'll get to work.", true, "Maybe some other time.", false)) foremanWork() else foremanLater()
+                } else if (pick == 2) {
+                    foremanWork()
+                } else {
+                    foremanLater()
+                }
+            }
+            2 -> foremanWork()
+            else -> foremanLater()
+        }
+    }
+
+    private suspend fun Dialogue.foremanWork() {
+        chatPlayer(happy, "Okay, I'll get to work.")
+        chatNpc(happy, "Splendid!")
+    }
+
+    private suspend fun Dialogue.foremanLater() {
+        chatPlayer(neutral, "Maybe some other time.")
+        chatNpc(angry, "Well if you're not here to work, go hang around somewhere else!")
+    }
+
+    private suspend fun Dialogue.foremanSmelt() {
+        chatPlayer(quiz, "Can I use the furnace to smelt ore?")
+        chatNpc(neutral, "You can, although you'll need to find some people to work it for you as well. But the furnace is very delicate so I charge a fee for anyone who doesn't have level 60 smithing.")
+        val claims = choice2("I have level 60!", true, "I don't have level 60.", false)
+        if (claims && player.baseSmithingLvl >= FREE_LEVEL) {
+            chatPlayer(happy, "I have level 60!")
+            chatNpc(happy, "A human has level 60 smithing? How extraordinary!")
+            chatNpc(neutral, "Feel free to use the furnace. Remember, you only need half as much coal as with a regular furnace.")
+            // Fremennik Hard: "Obtain the Blast Furnace Foreman's permission to use the Blast
+            // Furnace for free." (Wiki: 60 Smithing, then talk to him).
             diaries.complete(player, DiaryTask.FremennikFreeBlastFurnace)
             return
         }
-        if (invTotal(inv, BfObjs.coins) < FEE) {
-            startDialogue(npc) { chatNpc(neutral, "That's ${"%,d".format(FEE)} coins, and you don't have it.") }
-            return
+        // Authored (no source): claiming level 60 without it goes on to the fee.
+        chatPlayer(neutral, if (claims) "I have level 60!" else "I don't have level 60.")
+        chatNpc(neutral, "Hmm, well, I'll let you use the furnace if you want, but you must pay a fee of ${"%,d".format(FEE)} coins.")
+        val pick =
+            if (BfObjs.charos_a in player.worn) {
+                choice3(
+                    "Okay.", 1,
+                    "Maybe some other time.", 2,
+                    "[Charm] How about I give you $CHARM_FEE coins and I work extra hard?", 3,
+                )
+            } else {
+                choice2("Okay.", 1, "Maybe some other time.", 2)
+            }
+        when (pick) {
+            1 -> {
+                chatPlayer(neutral, "Okay, here you are.")
+                if (access.invTotal(access.inv, BfObjs.coins) < FEE) {
+                    chatNpc(quiz, "Where?")
+                    chatPlayer(sad, "Actually I don't have enough money on me.")
+                    chatNpc(angry, "Well go get it then.")
+                    return
+                }
+                access.payFee(FEE)
+                chatNpc(neutral, "Okay, you can use the furnace for ten minutes. Remember, you only need half as much coal as with a regular furnace.")
+            }
+            3 -> {
+                chatPlayer(happy, "How about I give you $CHARM_FEE coins and I work extra hard?")
+                chatNpc(neutral, "You'll have to work hard enough for two humans if I agree...")
+                chatPlayer(happy, "Oh, three humans, easily!")
+                chatNpc(neutral, "Well, okay then - ${CHARM_FEE}GP it is.")
+                if (access.invTotal(access.inv, BfObjs.coins) < CHARM_FEE) {
+                    chatPlayer(sad, "Actually I don't have enough money on me.")
+                    chatNpc(angry, "Well why did you try and haggle with me then? You'd better go and get some - you're not using the blast furnace for free.")
+                    return
+                }
+                access.payFee(CHARM_FEE)
+                chatNpc(neutral, "Okay, you can use the furnace for ten minutes. Remember, you only need half as much coal as with a regular furnace. And I want to see you doing the work of four humans!")
+            }
+            else -> foremanLater()
         }
-        invDel(inv, BfObjs.coins, FEE)
+    }
+
+    private suspend fun ProtectedAccess.payForeman(npc: Npc) {
+        startDialogue(npc) {
+            if (player.baseSmithingLvl >= FREE_LEVEL) {
+                chatNpc(happy, "You are an experienced smith, you may use the furnace free of charge!")
+                chatNpc(neutral, "Remember, you only need half as much coal as with a regular furnace.")
+                diaries.complete(player, DiaryTask.FremennikFreeBlastFurnace)
+                return@startDialogue
+            }
+            if (access.invTotal(access.inv, BfObjs.coins) < FEE) {
+                chatNpc(quiz, "What is this? The fee to use the furnace is ${"%,d".format(FEE)} coins.")
+                chatPlayer(sad, "I don't have enough money on me.")
+                chatNpc(angry, "Well go and get it then.")
+                return@startDialogue
+            }
+            if (!choice2("Yes", true, "No", false, title = "Pay ${"%,d".format(FEE)} coins to use the Blast Furnace?")) {
+                return@startDialogue
+            }
+            access.payFee(FEE)
+            chatNpc(neutral, "Okay, you can use the furnace for ten minutes. Remember, you only need half as much coal as with a regular furnace.")
+        }
+    }
+
+    /** Ten more minutes on the furnace for [fee] coins (the time adds on to any left). */
+    private fun ProtectedAccess.payFee(fee: Int) {
+        invDel(inv, BfObjs.coins, fee)
         val until = maxOf(nowFeeSeconds(), player.vars[BfVarps.foreman_until]) + FEE_SECONDS
         VarPlayerIntMapSetter.set(player, BfVarps.foreman_until, until)
-        mes("You pay the foreman ${"%,d".format(FEE)} coins. You may use the furnace for ten minutes.")
     }
 
     /* Belt, pot, dispenser */
@@ -456,6 +608,8 @@ constructor(
         const val COFFER_PER_TICK = 12
         const val FREE_LEVEL = 60
         const val FEE = 2500
+        /** Wiki transcript: "[Charm] How about I give you 1250 coins" (Ring of charos(a) worn). */
+        const val CHARM_FEE = 1250
         const val FEE_SECONDS = 10 * 60
         /** 2026-01-01T00:00Z: keeps the saved expiry (seconds) well inside an Int. */
         const val FEE_EPOCH_SECONDS = 1_767_225_600L
@@ -504,6 +658,7 @@ internal object BfNpcs : NpcReferences() {
 
 internal object BfObjs : ObjReferences() {
     val coins = find("coins")
+    val charos_a = find("ring_of_charos_unlocked")
     val bucket_empty = find("bucket_empty")
     val bucket_water = find("bucket_water")
     val goldsmith_gauntlets = find("gauntlets_of_goldsmithing")

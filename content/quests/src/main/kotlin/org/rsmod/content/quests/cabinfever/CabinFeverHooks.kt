@@ -726,7 +726,7 @@ constructor(
                     mapOf(
                         "(The player receives a Book o' Piracy.)" to
                             {
-                                invAdd(inv, FeverObjs.piracy_book)
+                                invAddOrDrop(objRepo, FeverObjs.piracy_book)
                             },
                         "(The player is transported to Mos Le'Harmless.)" to { go = true },
                         "(The player is transported to Port Phasmatys.)" to { go = true },
@@ -767,18 +767,18 @@ constructor(
         const val DIALOGUE = "cabin_fever"
 
         // Quest Helper stages (varp fever_quest).
-        private const val AGREED = 10
-        private const val SABOTAGE = 30
-        private const val SABOTAGE_DONE = 40
-        private const val LEAKS = 50
-        private const val LEAKS_DONE = 60
-        private const val PLUNDER = 70
-        private const val PLUNDER_DONE = 80
-        private const val CANNON_FIX = 90
-        private const val CANNON_FIXED = 100
-        private const val CANISTER = 110
-        private const val CANISTER_DONE = 120
-        private const val SINKING = 130
+        internal const val AGREED = 10
+        internal const val SABOTAGE = 30
+        internal const val SABOTAGE_DONE = 40
+        internal const val LEAKS = 50
+        internal const val LEAKS_DONE = 60
+        internal const val PLUNDER = 70
+        internal const val PLUNDER_DONE = 80
+        internal const val CANNON_FIX = 90
+        internal const val CANNON_FIXED = 100
+        internal const val CANISTER = 110
+        internal const val CANISTER_DONE = 120
+        internal const val SINKING = 130
         private const val COMPLETE = 140
 
         // fever_cannon (world 12-08): 0 working, 1 blown up, 2 no barrel, 3 loaded.

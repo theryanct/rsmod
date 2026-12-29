@@ -7,7 +7,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -94,6 +93,7 @@ constructor(
         get() = player.vars[BvVarbits.potion]
 
     override fun ScriptContext.startup() {
+        with(FossilRowboats) { bindRowboats() }
         // Wiki (Digsite pendant): Fossil Island needs Bone Voyage (+ the House on the Hill's Strange
         // Machine, not built yet: the quest alone unlocks it for now).
         JewelleryGates.register("digsite_pendant", "Fossil Island") { player ->
@@ -157,7 +157,6 @@ constructor(
         onOpNpc4(BvNpcs.port_guard_postquest) { travelToIsland() }
         onOpNpc3(BvNpcs.lead_postquest) { travelToIsland() }
         onOpNpc3(BvNpcs.junior_postquest) { travelToIsland() }
-        onOpLoc1(BvLocs.camp_rowboat) { telejump(DIGSITE_QUAY) }
 
         WoodcuttingGuildGate.onRefused = { berryAtGate() }
         sailing.onArrive = { arrive() }

@@ -15,6 +15,7 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onOpObj3
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -24,6 +25,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -109,6 +111,8 @@ constructor(
         onOpLocU(RfdLocs.statue_dwarf, DwarfObjs.cool_cake) { free() }
         onOpLocU(RfdLocs.statue_dwarf, DwarfObjs.hot_cake) { section(null, "Attempting to free the dwarf with a hot rock cake") }
         onEvent<NpcKilledEvent> { icefiendKilled(this) }
+        // A logout sobers Rohak up (rsmod-backlog#1263: the count was never cleared).
+        onPlayerLogout { alesDrunk.remove(player.uid.packed) }
     }
 
     private val ProtectedAccess.state: Int
@@ -281,12 +285,20 @@ constructor(
                 3 -> "Talking to Rohak with a third Asgoldian ale in inventory"
                 else -> "Talking to Rohak with a fourth Asgoldian ale in inventory"
             }
-        section(npc, title)
-        if (drunk < ALES) return
-        alesDrunk.remove(key)
-        setVarbit(DwarfVarBits.drunk, 1)
-        setVarbit(DwarfVarBits.multi_dad, ROHAK_DRUNK)
-        setState(DRUNK)
+        if (drunk < ALES) {
+            section(npc, title)
+            return
+        }
+        // The fourth ale is already drunk: closing its chat must not lose it (rsmod-backlog#1263).
+        commitOnClose({
+            if (alesDrunk.remove(key) != null) {
+                setVarbit(DwarfVarBits.drunk, 1)
+                setVarbit(DwarfVarBits.multi_dad, ROHAK_DRUNK)
+                setState(DRUNK)
+            }
+        }) {
+            section(npc, title)
+        }
     }
 
     private fun ProtectedAccess.hasCake(): Boolean =

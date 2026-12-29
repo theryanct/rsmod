@@ -331,8 +331,14 @@ constructor(
 
     private fun ProtectedAccess.toKazgar() = telejump(MISTAG_TO_KAZGAR)
 
-    private fun ProtectedAccess.enterCity() {
+    private suspend fun ProtectedAccess.enterCity() {
         if (!player.isQuestComplete(DTTD)) {
+            // On the tour with Zanik: the guard by the door turns you away (transcript "Trying to enter Dorgesh-Kaan").
+            if (zanikNear(player)) {
+                val speakers = zanikSpeaker + ("Cave goblin guard" to DttdNpcs.city_guard)
+                runQuestSection(zanik(player), dialogue, "Trying to enter Dorgesh-Kaan", speakers = speakers)
+                return
+            }
             mes("The door is locked.") // Authored (not Wiki).
             return
         }
@@ -1611,6 +1617,8 @@ internal object DttdNpcs : NpcReferences() {
     val shop_assistant = find("generalassistant1")
     /** Juna is a loc; her chathead in Zanik's story uses the cache's npc stand-in. */
     val juna = find("tog_juna_dummy")
+    /** The Cave goblin guard spawned at Dorgesh-Kaan's door (3318,9602). */
+    val city_guard = find("cave_goblin_guard2")
     val zanik_follower_ham = find("dttd_zanik_follower_ham")
     val ham_guards = listOf(find("favour_guard_male_no_beard"), find("favour_guard_male_bearded"), find("favour_guard_long_beard"))
     val johanhus = find("favour_johanhus_ulsbrecht")

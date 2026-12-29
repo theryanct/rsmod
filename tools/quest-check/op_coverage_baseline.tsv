@@ -70,7 +70,6 @@ loc	11097	op1	Take-axe	12589	Rock
 loc	11228	op1	Loot	12086	Crate
 loc	11355	op1	Enter	12340	Interdimensional rift
 loc	11398	op1	Read	7248	Our lives
-loc	11494	op1	Pick	12340	Cabbage
 loc	11638	op1	Jump	14234	Hurdle
 loc	11639	op1	Jump	14234	Hurdle
 loc	11640	op1	Jump	14234	Hurdle
@@ -249,7 +248,6 @@ loc	13993	op1	Take-from	12113	null
 loc	14001	op1	Read	13109	null
 loc	14001	op1	Read	15948	null
 loc	14010	op1	Read	13366	Wish-list
-loc	1408	op1	Pick	11057	Pineapple Plant
 loc	14203	op1	Climb-through (normal)	13210	Broken bars
 loc	14203	op2	Climb-through (private)	13210	Broken bars
 loc	14203	op3	Peek (normal)	13210	Broken bars
@@ -273,7 +271,6 @@ loc	14909	op2	Pick	9781	null
 loc	14914	op1	Look	11310	Sand
 loc	14915	op1	Look	11571	Sand
 loc	150	op2	Inspect	12440	Lever E
-loc	15067	op1	Rake	10300	Weedy patch
 loc	151	op2	Inspect	12440	Lever F
 loc	15127	op1	Take-pickaxe	10144	Rocks
 loc	15127	op1	Take-pickaxe	11414	Rocks
@@ -998,7 +995,6 @@ loc	30566	op1	Interact	14651	Birdhouse
 loc	30567	op1	Interact	14906	Birdhouse
 loc	30568	op1	Interact	14906	Birdhouse
 loc	30869	op1	Enter	14907	Cave Entrance
-loc	30919	op2	Dive	14908	Rowboat
 loc	30942	op1	Take tools	14907	Crate
 loc	30944	op1	Investigate	14908	Strange Machine
 loc	30946	op1	Search	14908	Pile of Ancient Books
@@ -1817,10 +1813,6 @@ loc	47461	op1	Use	13631	Coffer
 loc	4754	op1	Search	10795	Banana tree
 loc	47593	op1	Climb	8291	Handholds
 loc	47594	op1	Climb	8291	Handholds
-loc	4827	op1	Pick	10794	Pineapple Plant
-loc	4827	op1	Pick	10795	Pineapple Plant
-loc	4827	op1	Pick	11050	Pineapple Plant
-loc	4827	op1	Pick	11051	Pineapple Plant
 loc	4868	op1	Operate	10310	Teleportation Device
 loc	4869	op1	Operate	9626	Teleportation Device
 loc	4870	op1	Operate	10566	Teleportation Device
@@ -2176,7 +2168,6 @@ loc	56919	op1	Activate	5424	Statue
 loc	56922	op1	Activate	5427	Statue
 loc	56926	op1	Search	4913	Eggs
 loc	56932	op1	Search	5168	Eggs
-loc	56935	op1	Pick	4912	Damiana
 loc	56936	op1	Repair	4656	Broken whetstone
 loc	56936	op1	Use	4656	Whetstone
 loc	56941	op1	Repair	4912	Cart

@@ -10,6 +10,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseThievingLvl
 import org.rsmod.api.player.ui.ifCloseOverlay
@@ -150,6 +151,7 @@ constructor(
         bind(PpLocs.antechamber_exit, 1) { telejump(OUTSIDE) }
         onPlayerSoftTimer(PpTimers.tick) { player.runTick() }
         onPlayerQueue(PpQueues.eject) { telejump(OUTSIDE) }
+        onPlayerQueue(PpQueues.sarcophagus) { pushLid() }
         onPlayerLogout { player.logoutRun() }
         onPlayerLogin { player.loginCheck() }
     }
@@ -356,7 +358,11 @@ constructor(
         val r = run.room - 1
         if (!statRandom(stats.thieving, low - r, high - r, 0)) {
             mes("You've been bitten by a snake!")
-            queueHit(1, HitType.Typeless, random.of(1, 4))
+            // Wiki "Pyramid Plunder": a snake may "bite the player for 1-4 damage and poison the player for
+            // the same amount".
+            val bite = random.of(1, 4)
+            queueHit(1, HitType.Typeless, bite)
+            player.applyPoison(bite)
             return
         }
         setVarbit(PpVarbits.urns[index - 1], 1)
@@ -408,6 +414,9 @@ constructor(
             xp(stats.thieving, CHEST_XP[r].toDouble())
         } else {
             mes("A swarm of scarabs pours out of the chest!")
+            // Wiki "Pyramid Plunder": "a chance to set off a trap and take 1-4 damage. This also causes a
+            // level 98 scarab swarm to appear" (its poison is the generic table's, poison.tsv).
+            queueHit(1, HitType.Typeless, random.of(1, 4))
             spawnHostile(run, PpNpcs.scarab_swarm)
         }
         loot(rollLoot(CHEST_LOOT[r]))
@@ -419,25 +428,34 @@ constructor(
 
     /* Sarcophagus */
 
-    private suspend fun ProtectedAccess.openSarcophagus() {
+    // Wiki "Sarcophagus (Pyramid Plunder)": "you will automatically keep attempting to open it until
+    // successful". Each push is a weak queue, so a click, the run's end (its eject is a strong queue),
+    // death or a logout stops the attempts; nothing holds the player.
+    private fun ProtectedAccess.openSarcophagus() {
+        if (runs[player] == null) return
+        anim(PpSeqs.push)
+        weakQueue(PpQueues.sarcophagus, PUSH_TICKS)
+    }
+
+    private fun ProtectedAccess.pushLid() {
         val run = runs[player] ?: return
+        if (!player.coords.inTombRooms() || player.vars[PpVarbits.sarcophagus_state] != 0) return
         val r = run.room - 1
-        repeat(SARCOPHAGUS_TRIES) {
+        // Wiki: "low = 80 - roomThievingLevel; high = 270 - roomThievingLevel" (21 in room 1 up to 91 in room 8).
+        val roomLevel = MIN_THIEVING + r * 10
+        if (!statRandom(stats.strength, 80 - roomLevel, 270 - roomLevel, 0)) {
             anim(PpSeqs.push)
-            delay(3)
-            if (statRandom(stats.strength, 80 - (r + 1), 270 - (r + 1), 0)) {
-                setVarbit(PpVarbits.sarcophagus_state, 1)
-                xp(stats.strength, SARCOPHAGUS_XP[r].toDouble())
-                // Desert Easy: "Open the Sarcophagus in the first room of Pyramid Plunder."
-                if (run.room == 1) diaries.complete(player, DiaryTask.DesertSarcophagus)
-                if (random.of(9) < run.room) {
-                    mes("A mummy rises from the sarcophagus!")
-                    spawnHostile(run, PpNpcs.mummies[random.of(PpNpcs.mummies.size)])
-                }
-                return
-            }
+            weakQueue(PpQueues.sarcophagus, PUSH_TICKS)
+            return
         }
-        mes("You fail to move the lid. Try again.")
+        setVarbit(PpVarbits.sarcophagus_state, 1)
+        xp(stats.strength, SARCOPHAGUS_XP[r].toDouble())
+        // Desert Easy: "Open the Sarcophagus in the first room of Pyramid Plunder."
+        if (run.room == 1) diaries.complete(player, DiaryTask.DesertSarcophagus)
+        if (random.of(9) < run.room) {
+            mes("A mummy rises from the sarcophagus!")
+            spawnHostile(run, PpNpcs.mummies[random.of(PpNpcs.mummies.size)])
+        }
     }
 
     private fun ProtectedAccess.searchSarcophagus() {
@@ -534,7 +552,8 @@ constructor(
         const val ENTRANCE_MINUTES = 25
         const val PYRAMID_DOOR_XP = 20.0
         const val TRAP_XP = 10.0
-        const val SARCOPHAGUS_TRIES = 4
+        /** The push before each roll (the old loop's 3 ticks; the Wiki gives "a few ticks"). */
+        const val PUSH_TICKS = 3
         const val HOSTILE_TICKS = 300
         const val GROUND_TICKS = 200
 
@@ -698,4 +717,7 @@ internal object PpNpcSpawns : MapNpcSpawnBuilder() {
 internal object PpQueues : QueueReferences() {
     /** Custom (ui range 65303): out through the north door when the run times out. */
     val eject = find("ntk_plunder_eject")
+
+    /** Custom (ui range 65306): the next push on a sarcophagus lid. */
+    val sarcophagus = find("ntk_plunder_sarcophagus")
 }

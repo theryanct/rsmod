@@ -93,8 +93,11 @@ class HandInTheSandPlaythroughTest {
                 )
                 expectNear(BETTY_SHOP, radius = 1)
                 expectVarbit("handsand_tele", 1)
+                // The teleport costs the vial (Wiki: "just once in exchange for an empty vial").
+                expectNotCarrying("vial_empty")
                 relog()
-                // 4: Betty fills the vial.
+                // 4: Betty fills a second vial (Wiki: "she will ask for another empty vial").
+                give("vial_empty")
                 talk("betty", at = BETTY, options = listOf(HITS))
                 expectVarbit("handsand_serum", 1)
                 expectCarrying("handsand_bottle_water")
