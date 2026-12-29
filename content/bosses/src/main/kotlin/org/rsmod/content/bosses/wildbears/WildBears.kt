@@ -10,6 +10,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.freeze.stun
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -206,6 +207,9 @@ constructor(
         val damage = KNOCKBACK_BASE_DAMAGE + KNOCKBACK_WALL_DAMAGE * (KNOCKBACK_TILES - moved)
         target.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
         target.freeze(estimates(bear).stunTicks, source = npc)
+        // A Wiki stun ("knocked back and stunned"; Wiki "Stun (status)" lists Callisto and Artio), not only a bind:
+        // Player.stun for the same ticks, which Auto Retaliate reads (rsmod-backlog#1399).
+        target.stun(estimates(bear).stunTicks)
         target.mes("You're knocked back and stunned!") // Authored (not Wiki).
     }
 
