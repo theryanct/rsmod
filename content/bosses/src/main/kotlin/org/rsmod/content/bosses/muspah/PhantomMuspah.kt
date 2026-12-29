@@ -22,6 +22,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -849,6 +850,30 @@ constructor(
             return out
         }
     }
+}
+
+/**
+ * His lair, from his spawn tile (arena.spawn [2845, 4256], the south-west tile of his 5x5): its open tiles with a line
+ * to him (his arena's area, the cache map) are at most 14 off (focused 52427592203; the entry landing [2858, 4259] is
+ * 13 off: rsmod-backlog#1626 1b, focused 52421726391). An npc drops its target once that is more than maxRange + attackRange from its spawn tile
+ * (NpcInteractionProcessor.isWithinMaxOpRange), measured from that tile, not from where he stands after walking: with
+ * the default 7 and his type's reach of 1 (his 10 is NpcApRanges only) he gave up on anyone 9 off, and his hunt (the
+ * default 5) never took a player on the landing, far west or far south-west. 13 + 1 reaches the lair's farthest tile and
+ * nothing over; his hunt reaches as far. Ours (not Wiki numbers), from the floor; Wiki infobox: aggressive. On every
+ * type he takes (his forms are transmogs; the leash reads his own type, the shown one is set too in case a check reads it).
+ */
+public object MuspahNpcEditor : NpcEditor() {
+    init {
+        for (type in listOf(MuspahNpcs.ranged, MuspahNpcs.melee, MuspahNpcs.teleporting, MuspahNpcs.shielded, MuspahNpcs.final)) {
+            edit(type) {
+                maxRange = LAIR_REACH - 1
+                huntRange = LAIR_REACH
+            }
+        }
+    }
+
+    /** His lair's farthest open tile with a line to him, from his spawn tile. */
+    const val LAIR_REACH: Int = 14
 }
 
 internal object MuspahNpcs : NpcReferences() {
