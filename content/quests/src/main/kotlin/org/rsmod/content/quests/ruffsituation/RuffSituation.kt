@@ -430,6 +430,7 @@ constructor(
                 invDel(inv, RuffObjs.stuffed_dog)
                 // QH 65 -> 66.
                 advance(TRADED)
+                goblinsLeave(full)
             }
             stage in GOBLINS_MET..STUFFED -> {
                 val grain = carries(RuffObjs.grain)
@@ -455,20 +456,28 @@ constructor(
                     )
                 section(npc, "Talking to the goblins again or trying to pick up the stray puppy without the stuffed dog", hooks)
             }
-            stage == TRADED -> {
-                startDialogue(npc) {
-                    // Authored (not Wiki): Picklenose again after the trade.
-                    chatNpc(happy, "Big dog guard village now. Human did good.")
-                }
-                // QH 66 -> 70 (puppy two can be picked up).
-                advance(PUPPY_TWO_FREE)
-            }
+            // A save left at 66 (the trade's end didn't run): it runs now, with no line of its own.
+            stage == TRADED -> goblinsLeave(inv.isFull())
             else ->
                 startDialogue(npc) {
                     // Authored (not Wiki): after the trade.
                     chatNpc(happy, "Big dog guard village now. Human did good.")
                 }
         }
+    }
+
+    /**
+     * The trade's end (Transcript, "Talking to the goblins with the stray dog"): "The goblins leave.",
+     * then "The player picks up the stray puppy." unless the inventory is full (the section's own
+     * condition). QH 66 -> 70 frees puppy two; picked up, 70 -> 75 as from the ground. With a full
+     * inventory it stays at 70 and the puppy is picked up later.
+     */
+    private fun ProtectedAccess.goblinsLeave(full: Boolean) {
+        advance(PUPPY_TWO_FREE)
+        if (full || inv.isFull() || carries(RuffObjs.puppies[1])) return
+        invAdd(inv, RuffObjs.puppies[1])
+        // QH 70 -> 75.
+        advance(PUPPY_TWO)
     }
 
     private suspend fun ProtectedAccess.craftStuffedDog() {

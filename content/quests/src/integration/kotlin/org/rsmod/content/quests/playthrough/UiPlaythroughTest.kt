@@ -461,17 +461,8 @@ class UiPlaythroughTest {
                 useOnHeld("grain", "fur", options = listOf("Yes."), expectDialogue = true)
                 expectCarrying("dogq_stuffed_dog")
                 expectCarrying("needle")
-                // The goblins take it, then (talked to again) let the second puppy go.
+                // The goblins take it and leave; the player picks up the second puppy in the same talk.
                 talk("dogq_goblin_picklenose_multi")
-                expectState(RuffSituation.TRADED)
-                talk("dogq_goblin_picklenose_multi")
-                expectState(RuffSituation.PUPPY_TWO_FREE)
-                npcOp(
-                    "dogq_puppy_two_multi",
-                    "Pick-up",
-                    at = coords("0_48_53_59_46"),
-                    expectDialogue = false,
-                )
                 expectState(RuffSituation.PUPPY_TWO)
                 expectCarrying("dogq_puppy_one_object")
                 expectCarrying("dogq_puppy_two_object")
@@ -503,7 +494,7 @@ class UiPlaythroughTest {
 
     /**
      * Interruption: decline the stuffed-dog craft (nothing used up), make it, hand it to the
-     * goblins, then talk to them again (the trade isn't repeated; QH 66 -> 70 frees puppy two).
+     * goblins (the trade isn't repeated: one talk frees puppy two and picks it up, 66 -> 70 -> 75).
      */
     @Test
     fun GameTestState.`a ruff situation decline the craft then trade`() =
@@ -524,10 +515,10 @@ class UiPlaythroughTest {
                 expectCarrying("dogq_stuffed_dog")
                 expectState(RuffSituation.STUFFED)
                 talk("dogq_goblin_picklenose_multi")
-                expectState(RuffSituation.TRADED)
-                talk("dogq_goblin_picklenose_multi")
-                expectState(RuffSituation.PUPPY_TWO_FREE)
+                expectState(RuffSituation.PUPPY_TWO)
+                expectNotCarrying("dogq_stuffed_dog")
                 expectCarrying("dogq_puppy_one_object")
+                expectCarrying("dogq_puppy_two_object")
             },
             ruffSetup,
         )

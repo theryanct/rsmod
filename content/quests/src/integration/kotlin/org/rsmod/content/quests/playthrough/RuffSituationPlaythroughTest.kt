@@ -97,16 +97,11 @@ class RuffSituationPlaythroughTest {
                 expectCarrying("needle")
                 expectNotCarrying("thread")
                 relog()
-                // Picklenose again: the trade (66), then the second puppy goes free (70).
+                // Picklenose again: the trade (66); the goblins leave and the player picks up the second puppy
+                // (70 -> 75), all in one talk (Transcript "Talking to the goblins with the stray dog").
                 talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
-                expectState(RuffSituation.TRADED)
-                expectNotCarrying("dogq_stuffed_dog")
-                relog()
-                talk("dogq_goblin_picklenose_multi")
-                expectState(RuffSituation.PUPPY_TWO_FREE)
-                relog()
-                npcOp("dogq_puppy_two_multi", "Pick-up", at = PUPPY_TWO, expectDialogue = false)
                 expectState(RuffSituation.PUPPY_TWO)
+                expectNotCarrying("dogq_stuffed_dog")
                 expectCarrying("dogq_puppy_two_object")
                 relog()
 
@@ -210,7 +205,6 @@ class RuffSituationPlaythroughTest {
         val GUILD = coords("0_49_54_10_0")
         val PUPPY_ONE = coords("0_49_53_9_63")
         val PICKLENOSE = coords("0_48_53_60_44")
-        val PUPPY_TWO = coords("0_48_53_59_46")
         val DOG_GOBLIN_POST = coords("0_48_53_63_46")
         val DOG_OUTLAW = coords("0_49_54_0_11")
         val PUPPY_THREE = coords("0_48_54_63_20")
