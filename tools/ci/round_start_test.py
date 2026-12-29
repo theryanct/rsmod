@@ -1089,6 +1089,37 @@ imp = r.strict_importers()
 want("B: the repo's importers: dttd -> DeathToTheDorgeshuunPlaythroughTest; nothing for godwars or spec/ classes",
      "DeathToTheDorgeshuunPlaythroughTest" in imp.get("dttd", []) and "godwars" not in imp
      and not any("Spec" in c for v in imp.values() for c in v))
+# Review of ff61fe4df, blocker 2: a spec's piece is its file name with "_" (dragon_slayer_ii); class names, packages
+# and rows have none. Matched without it; a row inside the piece (a_tail_of_two_cats -> TailOfTwoCats) is played, or
+# the round is refused; never left out.
+SPEC = "content/quests/specs/"
+S_PLAYS = PLAYS + ["org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest",
+                   "org.rsmod.content.quests.playthrough.TailOfTwoCatsPlaythroughTest"]
+S_CTX = dict(DUKE_CTX, playthroughs=S_PLAYS, strict_importers={}, strict_rows=["DragonSlayerII", "TailOfTwoCats", "EyesOfGlouphrie"])
+x = d(**dict(S_CTX, changed=[SPEC + "dragon_slayer_ii.toml"], present=[SPEC + "dragon_slayer_ii.toml"]))
+want("must fail (B): only dragon_slayer_ii.toml changed: strict plays dragonslayerii, never the standard strict",
+     x["action"] == "dispatch" and x["strict"] == "dragonslayerii"
+     and not any(s.startswith("ROUND-START note") for s in x.get("say", [])))
+x = d(**dict(S_CTX, changed=[SPEC + "a_tail_of_two_cats.toml"], present=[SPEC + "a_tail_of_two_cats.toml"]))
+want("B: a_tail_of_two_cats.toml: its row's quest TailOfTwoCats is played", x["strict"] == "TailOfTwoCats")
+x = d(**dict(S_CTX, changed=[SPEC + "the_eyes_of_glouphrie.toml"], present=[SPEC + "the_eyes_of_glouphrie.toml"]))
+want("must fail (B): a piece holding a row (EyesOfGlouphrie) with no played class is refused, never left out",
+     x["action"] == "refuse" and x["strict"] is None and any("EyesOfGlouphrie, which has a strict row" in w for w in x["why"]))
+x = d(changed=[SPEC + "dragon_slayer_ii.toml"], playthroughs=S_PLAYS, strict_importers={}, strict_rows=[])
+want("must fail (B): not by hand, the same spec: strict dragonslayerii (main had strict, so here too)",
+     x["strict"] == "dragonslayerii")
+REAL_PLAYS = [c for c in __import__("base_checks").quest_classes() if c.endswith("PlaythroughTest")]
+REAL_IMP, REAL_ROWS = r.strict_importers(), r.strict_rows()
+left, refused_specs = [], []
+for f in sorted(os.listdir(os.path.join(ROOT, "content", "quests", "specs"))):
+    if f.endswith(".toml"):
+        flt, _notes, refusal = r.resolve_strict(r.strict_filter([SPEC + f]), REAL_PLAYS, REAL_IMP, REAL_ROWS)
+        if refusal:
+            refused_specs.append(f)
+        elif not flt:
+            left.append(f)
+want(f"B over the real specs/*.toml: only cabin_fever and roving_elves are left out {left}, none refused {refused_specs}",
+     left == ["cabin_fever.toml", "roving_elves.toml"] and refused_specs == [])
 want("B: the repo's strict rows are read (header and comments skipped)",
      "ColdWar" in r.strict_rows() and not any(q.startswith("#") for q in r.strict_rows()))
 

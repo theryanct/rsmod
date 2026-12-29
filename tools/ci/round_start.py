@@ -284,20 +284,33 @@ def resolve_strict(flt, playthroughs, importers, rows):
     low = {q.lower(): q for q in rows}
     keep, notes = [], []
     for p in [x for x in flt.split(",") if x]:
-        if base_checks.reach(p, played, True):
-            keep.append(p)
+        # A spec's piece is its file name (dragon_slayer_ii): class names, packages and rows have no "_" (review of
+        # ff61fe4df, blocker 2). Each piece is matched without it.
+        n = p.replace("_", "")
+        if base_checks.reach(n, played, True):
+            keep.append(n)
+            if n != p:
+                notes.append(f"strict piece {p} is {n} (no '_', as the class names are)")
             continue
-        mapped = importers.get(p.lower(), [])
+        mapped = importers.get(n.lower(), [])
         if mapped:
             keep += mapped
             notes.append(f"strict piece {p} plays no quest by name: {', '.join(mapped)} instead (they import its package)")
             continue
-        name = re.sub(r"(Spec)?PlaythroughTest$", "", p).lower()
-        if name in low:
-            return "", notes, (f"strict piece {p} names {low[name]}, which has a strict row, but no playthrough the strict"
+        name = re.sub(r"(Spec)?PlaythroughTest$", "", n).lower()
+        # A row named in full, or inside the piece (a_tail_of_two_cats -> TailOfTwoCats): play that row's quest, or refuse.
+        rows_in = [low[name]] if name in low else sorted((q for k, q in low.items() if len(k) >= 6 and k in name),
+                                                         key=len, reverse=True)
+        if rows_in:
+            q = rows_in[0]
+            if base_checks.reach(q, played, True):
+                keep.append(q)
+                notes.append(f"strict piece {p} is the quest {q} (its strict row)")
+                continue
+            return "", notes, (f"strict piece {p} names {q}, which has a strict row, but no playthrough the strict"
                                f" run plays: refused (a quest with a strict row is never left out)")
         notes.append(LEFT_OUT_SAY.format(p=p) + (" (only playthrough/spec/ classes, which the strict run never plays,"
-                                                  " #1696)" if base_checks.reach(p, sub, True) else ""))
+                                                  " #1696)" if base_checks.reach(n, sub, True) else ""))
     return ",".join(dict.fromkeys(keep)), notes, None
 
 
