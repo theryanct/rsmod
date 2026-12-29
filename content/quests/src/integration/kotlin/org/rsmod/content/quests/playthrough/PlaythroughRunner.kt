@@ -1465,6 +1465,14 @@ class PlaythroughRunner(
         if (PlaythroughMode.interrupt || PlaythroughMode.swallowFailures) return
         val fresh = questTempNpcs().filter { it !in midRelogged }
         if (fresh.isEmpty()) return
+        // Only where a real relog could happen: in combat the game refuses a logout ("You can't log out until 10
+        // seconds after the end of combat.", preventLogoutUntil). MM1's arriving Jungle Demon was relogged mid-attack,
+        // the redo then walked back into his blows, and the player died (rsmod-backlog#1394). Not marked as relogged:
+        // the npcs get their relog after a later step, once the logout is allowed.
+        if (player.currentMapClock <= player.preventLogoutUntil) {
+            log("step $stepIndex mid-relog", "deferred: no logout in combat (${fresh.joinToString { describe(it) }})")
+            return
+        }
         midRelogged += fresh
         val why = "auto: quest temp npc ${fresh.joinToString { describe(it) }} alive"
         val prayed = prayersOn()
