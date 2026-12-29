@@ -99,11 +99,11 @@ def main() -> int:
     new = [n for n in missing if n not in base]
     fixed = sorted(base - set(missing))
     print(f"bound_npc_spawns: {len(bound)} bound npcs, {len(missing)} without a spawn ({len(base)} baselined)")
-    if fixed:
+    if fixed:  # fails (#1098): a listed row the scan no longer finds would hide that npc losing its spawn again
         print("  now spawned (drop from the baseline): " + ", ".join(fixed))
     for n in new:
         print(f"  NO SPAWN: {n} (bound in {bound[n]})")
-    return 1 if new else 0
+    return 1 if new or fixed else 0
 
 
 if __name__ == "__main__":
