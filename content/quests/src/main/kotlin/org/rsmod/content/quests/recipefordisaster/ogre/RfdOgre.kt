@@ -203,8 +203,13 @@ constructor(
                 }
                 section(npc, "Talking to Rantz after hollowing out the boat", options = mapOf("Ok, the boat's ready, now tell me how to get a Jubbly?" to shoot))
             }
-            ARROW_SHOT,
-            CHOMPY_COOKED -> section(npc, "Talking to Rantz again (2)")
+            ARROW_SHOT -> section(npc, "Talking to Rantz again (2)")
+            // The chompy is cooked but the lift back wasn't taken. The Transcripts of this subquest and of Big Chompy
+            // Bird Hunting have no talk for it (checked 12-29); ours just points to the boat waiting on the beach.
+            CHOMPY_COOKED ->
+                startDialogue(npc) {
+                    chatNpc(neutral, "Fycie and Bugs got da boatsie by da stabber. Yous go get da lift!") // Authored (not Wiki).
+                }
             else -> {
                 val told: suspend () -> Unit = { if (state == RETURNED) setState(TOLD_JUBBLY) }
                 section(npc, "Talking to Rantz after arriving on the ogre boat", options = mapOf("Ok, now tell me how to get Jubbly!" to told))
