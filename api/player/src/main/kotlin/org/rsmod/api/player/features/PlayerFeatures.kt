@@ -1,7 +1,6 @@
 package org.rsmod.api.player.features
 
 import kotlin.math.roundToInt
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.type.refs.varp.VarpReferences
@@ -245,9 +244,10 @@ public enum class FeatureCategory(public val displayName: String) {
 
 /**
  * Per-skill xp multiplier used when the player hasn't set one (replaces the old fixed
- * `SkillXpRateOverrides`; prayer = 10x per Ryan).
+ * `SkillXpRateOverrides`). Empty: every multiplier defaults to 1x (rsmod-backlog#117; owner's
+ * decision 12-28). A player who wants another rate sets it, and a rate already set is kept.
  */
-private val skillXpDefaults: Map<StatType, Double> by lazy { mapOf(stats.prayer to 10.0) } // hashed key: lazy
+private val skillXpDefaults: Map<StatType, Double> by lazy { emptyMap() } // hashed key: lazy
 
 /** The default multiplier for [stat] when the player hasn't set one, if any. */
 public fun skillXpDefault(stat: StatType): Double? =
