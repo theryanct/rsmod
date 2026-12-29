@@ -11,6 +11,12 @@ public sealed class GameLifecycle : UnboundEvent {
 
     public data object EndCycle : GameLifecycle()
 
+    /**
+     * The server is stopping: published once, at the start of the fast-forwarded cycles before
+     * the services shut down (the account saver then writes every save still queued).
+     */
+    public data object PreShutdown : GameLifecycle()
+
     public data object Shutdown : GameLifecycle()
 
     public data object UpdateInfo : GameLifecycle()

@@ -34,6 +34,7 @@ constructor(
 
     override fun preShutdown() {
         val deadline = Deadline(PRE_SHUTDOWN_MAX_MILLIS)
+        eventBus.publish(GameLifecycle.PreShutdown)
         setShutdownFlags()
         try {
             fastForwardServices()

@@ -47,9 +47,12 @@ constructor(
     private var exitArmed = false
     private var updatingTicks = 0
     private var lastChance: ShutdownSaveGate<Player>? = null
+    /** The server is stopping (GameLifecycle.PreShutdown): the saver's shutdown writes the queue. */
+    private var serverStopping = false
 
     override fun ScriptContext.startup() {
         onEvent<GameLifecycle.LateCycle> { process() }
+        onEvent<GameLifecycle.PreShutdown> { serverStopping = true }
     }
 
     private fun process() {
@@ -105,7 +108,12 @@ constructor(
             val queued = gate.forceSaveOnce(playerList.toList(), ::forceSave)
             if (queued > 0) logger.warn { "Update exit: forced last-chance save for $queued stuck player(s)." }
             if (!gate.readyToExit()) return
-            if (gate.pendingSaves > 0) logger.error { "Update exit: ${gate.pendingSaves} forced save(s) unconfirmed." }
+            when (unconfirmedSaves(gate.pendingSaves, serverStopping)) {
+                UnconfirmedSaves.None -> {}
+                UnconfirmedSaves.LeftToShutdown ->
+                    logger.info { "Update exit: ${gate.pendingSaves} forced save(s) left to the shutdown, which writes the save queue." }
+                UnconfirmedSaves.Unconfirmed -> logger.error { "Update exit: ${gate.pendingSaves} forced save(s) unconfirmed." }
+            }
         }
         exitArmed = false
         logger.info { "Update countdown finished; exiting for the server loop to restart." }
