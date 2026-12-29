@@ -175,16 +175,6 @@ constructor(
      * [spot], the camera frames them for the transcript dialogue, then the Killer slips away.
      * Returns `false` if the scene was cut short (the quest then replays it).
      */
-    /**
-     * Lacey's "Interrupt with answer?": each answer ends in `below` (#1643), the scene's one ending, as
-     * the Wiki's "Say nothing" branch closes it (Lacey stabbed, then "That monster! I have to stop them!").
-     * Lord Drakan's own lines already have her stabbed; the counts join just before "Gargle...urgh...".
-     */
-    private fun laceyAnswers(): Map<String, () -> List<Node>> {
-        val end = { dialogue.branch("Run in with Lacey", "Say nothing").takeLast(3) } // Gargle, That monster, end
-        return mapOf("Count Draynor" to end, "Count Check" to end, "Lord Drakan" to { end().drop(1) })
-    }
-
     private suspend fun ProtectedAccess.murderScene(
         victim: NpcType?,
         spot: CoordGrid,
@@ -205,6 +195,19 @@ constructor(
             fadeOut()
             delay(1)
         }
+
+    /**
+     * Lacey's "Interrupt with answer?": each answer ends in `below` (#1643), the scene's one ending, as
+     * the Wiki's "Say nothing" branch closes it ("That monster! I have to stop them!"). Lord Drakan's
+     * own lines have her stabbed first. Authored (our reading): the counts, placed just above Lord Drakan
+     * on the Wiki, share his lines, the killer's "This game didn't involve you..." and "Gargle...urgh...".
+     */
+    private fun laceyAnswers(): Map<String, () -> List<Node>> {
+        val end = { dialogue.branch("Run in with Lacey", "Say nothing").takeLast(2) } // That monster, end
+        val drakan = { dialogue.branch("Run in with Lacey", "Lord Drakan").drop(1).dropLast(1) } // killer, Gargle
+        val counts = { drakan() + end() }
+        return mapOf("Count Draynor" to counts, "Count Check" to counts, "Lord Drakan" to end)
+    }
 
     private fun ProtectedAccess.takeIfRoom(obj: ObjType): Boolean {
         if (inv.isFull()) {
