@@ -10,7 +10,9 @@ import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.interact.NpcApRanges
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
@@ -35,12 +37,14 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
@@ -92,6 +96,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
     private val mapClock: MapClock,
+    private val ai: AiPlayerInteractions,
 ) : PluginScript() {
     public enum class State {
         Ranged,
@@ -129,6 +134,10 @@ constructor(
         internal val clouds = ArrayList<Cloud>()
         public var cloudHopsLeft: Int = 0
         public var nextHopAt: Int = -1
+        /** The player he had when his hops began, his target again after the last one. */
+        internal var hopTarget: Player? = null
+        /** His hunt range before his clouds: none while he hops, this one again after. */
+        internal var huntBefore: Int = -1
         /** The form the clouds return him to. */
         internal var beforeClouds: State = State.Ranged
         public var windupAt: Int = -1
@@ -157,6 +166,9 @@ constructor(
         onEvent<NpcHitEvents.AnyImpact> { if (isMuspah(npc)) impact(npc, hit) }
         onEvent<NpcAttackHitEvent> { if (isMuspah(npc)) attacked(npc, target, type, damage, accurate) }
         for (type in MuspahNpcs.undying) onNpcQueue(type, queues.death) { holdOn() }
+        // His teleporting form only hops: a hit on it gives no retaliation (which would give him a target, a route and an
+        // action delay of its own; canRetaliate passes on his Int.MAX_VALUE delay, which overflows).
+        onNpcQueue(MuspahNpcs.teleporting, queues.com_retaliate_player) {}
         onEvent<GameLifecycle.StartCycle> { tick() }
         live = this@PhantomMuspahScript
     }
@@ -519,6 +531,9 @@ constructor(
 
     private fun clouds(fight: Fight) {
         fight.beforeClouds = fight.state
+        fight.hopTarget = (fight.npc.interaction as? InteractionPlayer)?.target
+        fight.huntBefore = fight.npc.huntRange
+        fight.npc.setHunt(0)
         show(fight, State.Clouds)
         fight.cloudHopsLeft = CLOUD_HOPS
         fight.nextHopAt = clock() + 1
@@ -533,7 +548,7 @@ constructor(
         val spots = freeSpots(fight)
         val to = if (last) spots.maxByOrNull { it.x + it.z } else spots.getOrNull(random.of(spots.size.coerceAtLeast(1)))
         npc.anim(MuspahSeqs.teleport)
-        if (to != null) npc.telejump(collision, to)
+        if (to != null) land(fight, to, last)
         if (last) {
             endClouds(fight, toForm = true)
             return
@@ -545,6 +560,28 @@ constructor(
             fight.clouds += Cloud(cloud, dx, dz, random.of(CLOUD_DRIFT_MIN, CLOUD_DRIFT_MAX))
         }
         fight.nextHopAt = clock() + CLOUD_HOP_TICKS
+    }
+
+    /**
+     * A hop to [to]. The telejump clears his target, and with none he falls into his wander mode for a tick, which puts
+     * a held type (holdInPlace, [startup]) back on his spawn tile: the hop was undone (trace 52461707154, every hop and
+     * the last one to the north-east; Wiki "Muspah will always appear to the north-east when the move is finished").
+     * Between hops he waits where he landed (no mode: no wander, no walk, no attack: [holdHops]); after the [last] he
+     * takes the player he had again if they are still a target in the lair, otherwise the nearest one inside.
+     */
+    private fun land(fight: Fight, to: CoordGrid, last: Boolean) {
+        val npc = fight.npc
+        val had = (npc.interaction as? InteractionPlayer)?.target ?: fight.hopTarget
+        npc.telejump(collision, to)
+        if (!last) {
+            fight.hopTarget = had
+            npc.noneMode()
+            return
+        }
+        fight.hopTarget = null
+        val inside = inside()
+        val target = had?.takeIf { it in inside } ?: inside.minByOrNull { npc.coords.chebyshevDistance(it.coords) } ?: return
+        npc.opPlayer2(target, ai)
     }
 
     /** Where his 5x5 can land: every tile walkable floor, no spike, no player. */
@@ -591,10 +628,22 @@ constructor(
         }
     }
 
+    /**
+     * Between hops: still and quiet (no hunt: [clouds] sets his range to 0 until [endClouds]), whatever gave him a mode
+     * or a delay since. Nobody left in the lair: the arena's reset takes him, in this state as in any other.
+     */
+    private fun holdHops(fight: Fight) {
+        val npc = fight.npc
+        if (npc.mode != NpcMode.None) npc.noneMode()
+        npc.actionDelay = Int.MAX_VALUE
+    }
+
     private fun endClouds(fight: Fight, toForm: Boolean) {
         if (fight.state != State.Clouds) return
         fight.cloudHopsLeft = 0
         fight.nextHopAt = -1
+        if (fight.huntBefore >= 0) fight.npc.setHunt(fight.huntBefore)
+        fight.huntBefore = -1
         if (toForm) {
             show(fight, fight.beforeClouds)
             fight.npc.actionDelay = clock() + 1
@@ -629,6 +678,7 @@ constructor(
                 else if ((fight.homingUntil - now) % HOMING_STEP_TICKS == 0) stepHoming(fight)
             }
             if (fight.clouds.isNotEmpty()) driftClouds(fight)
+            if (fight.state == State.Clouds) holdHops(fight)
             if (fight.state == State.Clouds && fight.nextHopAt in 0..now) hop(fight)
             if (fight.state == State.Windup) {
                 val since = now - fight.windupAt

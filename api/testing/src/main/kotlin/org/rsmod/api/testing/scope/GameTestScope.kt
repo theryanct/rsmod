@@ -1151,13 +1151,13 @@ constructor(
     public class VariableGameRandom {
         internal val impl: InternalRandomImpl = InternalRandomImpl()
         private val sequence = SequenceRandom(size = 128)
-        private val default = DefaultGameRandom(seed = 123456)
+        private var default = DefaultGameRandom(seed = 123456)
 
         /**
          * World tickers' own seeded stream under [isolatePins]: a ticker that draws a run-dependent
          * number of values (anything clocked) must not move the stream the step's rolls read.
          */
-        private val tickerDefault = DefaultGameRandom(seed = 654321)
+        private var tickerDefault = DefaultGameRandom(seed = 654321)
 
         /**
          * The ambient stream ([GameRandom.ambient]): world flavour such as impling spawns, dialogue
@@ -1205,6 +1205,31 @@ constructor(
          */
         public fun pinAmbient(vararg values: Int) {
             ambientPins.addAll(values.toList())
+        }
+
+        /**
+         * Runs [block] on freshly seeded step and ticker streams ([step], [ticker]); afterwards, also when [block] throws,
+         * the streams it replaced and their draw counts and hashes come back, so the next roll is the one the old stream
+         * would have given. Opt-in, for a test whose result rests on many rolls (a real fight): with the process-wide
+         * streams its rolls depend on which tests ran before it in the same process (r69 full run 52454336640,
+         * PhantomMuspahRouteTest). Queued values ([next], [then]) and the ambient stream are not touched.
+         */
+        public fun <T> seeded(step: Long, ticker: Long, block: () -> T): T {
+            val oldDefault = default
+            val oldTicker = tickerDefault
+            val oldCounts = listOf(stepDraws, tickerDraws, stepHash, tickerHash)
+            default = DefaultGameRandom(seed = step)
+            tickerDefault = DefaultGameRandom(seed = ticker)
+            try {
+                return block()
+            } finally {
+                default = oldDefault
+                tickerDefault = oldTicker
+                stepDraws = oldCounts[0]
+                tickerDraws = oldCounts[1]
+                stepHash = oldCounts[2]
+                tickerHash = oldCounts[3]
+            }
         }
 
         /** Reseeds the ambient stream, drops forced ambient values and zeroes the draw counts. */
