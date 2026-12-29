@@ -63,7 +63,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<col=000080>Travel to <col=800000>Draynor Manor</col>'s uk=2 southern-most room with the <col=800000>holy table napkin</col> in your inventory and pick up 2 <col=800000>magic whistle</col>s from the table. The whistles will not be visible until you enter the room.</col>
+line	<col=000080>Travel to <col=800000>Draynor Manor</col>'s 2nd floor southern-most room with the <col=800000>holy table napkin</col> in your inventory and pick up 2 <col=800000>magic whistle</col>s from the table. The whistles will not be visible until you enter the room.</col>
 step	8	4	Quick guide step 8
 line	<str>Talk to King Arthur.</str>
 line	
@@ -77,7 +77,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<col=000080>Prepare for the fight against the <col=800000>Black Knight Titan</col>.</col>
 step	9	4	Quick guide step 9
@@ -93,7 +93,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -111,7 +111,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -131,7 +131,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -153,7 +153,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -177,7 +177,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -203,7 +203,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -231,7 +231,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -261,7 +261,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -293,7 +293,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -327,7 +327,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -363,7 +363,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -401,7 +401,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -441,7 +441,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -483,7 +483,7 @@ line	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 line	
 line	<str>Talk to Galahad and receive the holy table napkin.</str>
 line	
-line	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+line	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 line	
 line	<str>Prepare for the fight against the Black Knight Titan.</str>
 line	
@@ -526,7 +526,7 @@ done	<str>Travel to Galahad's house west of McGrubor's Wood (fairy ring code ALS
 done	
 done	<str>Talk to Galahad and receive the holy table napkin.</str>
 done	
-done	<str>Travel to Draynor Manor's uk=2 southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
+done	<str>Travel to Draynor Manor's 2nd floor southern-most room with the holy table napkin in your inventory and pick up 2 magic whistles from the table. The whistles will not be visible until you enter the room.</str>
 done	
 done	<str>Prepare for the fight against the Black Knight Titan.</str>
 done	

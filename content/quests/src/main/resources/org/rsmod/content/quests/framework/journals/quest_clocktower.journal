@@ -79,7 +79,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<col=000080>Climb up to the uk=0 and use the <col=800000>red cog</col> on the red spindle (located on the column beside the ladder, facing north).</col>
+line	<col=000080>Climb up to the ground floor and use the <col=800000>red cog</col> on the red spindle (located on the column beside the ladder, facing north).</col>
 step	9	2	Quick guide step 9
 line	<str>To start, talk to Brother Kojo at the Clock Tower. Note: if he gives you a Watch speak to him again</str>
 line	
@@ -95,7 +95,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<col=000080>Go outside of the Clock Tower and head east to where <col=800000>Brother Cedric</col> is (South of <col=800000>Ardougne</col> zoo).</col>
 step	10	2	Quick guide step 10
@@ -113,7 +113,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -133,7 +133,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -155,7 +155,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -179,7 +179,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -205,7 +205,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -217,7 +217,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<col=000080>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</col>
+line	<col=000080>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</col>
 step	15	2	Quick guide step 15
 line	<str>To start, talk to Brother Kojo at the Clock Tower. Note: if he gives you a Watch speak to him again</str>
 line	
@@ -233,7 +233,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -245,7 +245,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<col=000080>Use the <col=800000>blue cog</col> with the blue spindle (the spindle on the south side of the column).</col>
 step	16	3	Quick guide step 16
@@ -263,7 +263,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -275,7 +275,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -295,7 +295,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -307,7 +307,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -329,7 +329,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -341,7 +341,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -365,7 +365,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -377,7 +377,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -403,7 +403,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -415,7 +415,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -443,7 +443,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -455,7 +455,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -485,7 +485,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -497,7 +497,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -529,7 +529,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -541,7 +541,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -575,7 +575,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -587,7 +587,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -623,7 +623,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -635,7 +635,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -673,7 +673,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -685,7 +685,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -725,7 +725,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -737,7 +737,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -779,7 +779,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -791,7 +791,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -835,7 +835,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -847,7 +847,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -893,7 +893,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -905,7 +905,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -953,7 +953,7 @@ line	<str>Pick up the red cog.</str>
 line	
 line	<str>Head back to the ladder.</str>
 line	
-line	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+line	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 line	
 line	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 line	
@@ -965,7 +965,7 @@ line	<str>Push the wall to get inside and pick up the blue cog.</str>
 line	
 line	<str>Climb up the ladder.</str>
 line	
-line	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+line	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 line	
 line	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 line	
@@ -1014,7 +1014,7 @@ done	<str>Pick up the red cog.</str>
 done	
 done	<str>Head back to the ladder.</str>
 done	
-done	<str>Climb up to the uk=0 and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
+done	<str>Climb up to the ground floor and use the red cog on the red spindle (located on the column beside the ladder, facing north).</str>
 done	
 done	<str>Go outside of the Clock Tower and head east to where Brother Cedric is (South of Ardougne zoo).</str>
 done	
@@ -1026,7 +1026,7 @@ done	<str>Push the wall to get inside and pick up the blue cog.</str>
 done	
 done	<str>Climb up the ladder.</str>
 done	
-done	<str>Head to the centre room of the Clocktower and climb the staircase to the uk=1.</str>
+done	<str>Head to the centre room of the Clocktower and climb the staircase to the 1st floor.</str>
 done	
 done	<str>Use the blue cog with the blue spindle (the spindle on the south side of the column).</str>
 done	

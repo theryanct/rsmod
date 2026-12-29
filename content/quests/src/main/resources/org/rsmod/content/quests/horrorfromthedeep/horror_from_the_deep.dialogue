@@ -160,7 +160,7 @@
 0	section	Attempting to climb down the iron ladder before fixing the lighthouse
 1	line	Larrissa	Please adventurer... Do not let curiosity get the better of you! We Have to fix the lighthouse before any accidents happen!
 1	action	end
-0	section	Searching the bookcase in the uk=1
+0	section	Searching the bookcase in the 1st floor
 1	box	There are three books here that look important... What would you like to do?
 1	select	Select an Option
 1	option	Take the Lighthouse Manual

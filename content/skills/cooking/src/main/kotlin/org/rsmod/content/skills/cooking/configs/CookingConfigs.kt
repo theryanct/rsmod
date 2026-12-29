@@ -58,7 +58,7 @@ internal object CookingLocs : LocReferences() {
     /**
      * Lumbridge Castle kitchen range, the Cook-o-matic 100: lower burn rates. Wiki "Cooking range
      * (Lumbridge Castle)": "only those who have completed the Cook's Assistant quest may use it.
-     * If one tries before then, the cook will stop them." (Cooking.kt, `lumbridgeRangeAllowed`).
+     * If one tries before then, the cook will stop them." (Cooking.kt, `CookOMatic.allows`).
      */
     val lumbridge_range = find("cooksquestrange")
 

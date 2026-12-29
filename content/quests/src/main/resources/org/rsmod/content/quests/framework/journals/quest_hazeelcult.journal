@@ -9,19 +9,19 @@ before
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
 step	1	2	Quick guide step 1
-line	<col=000080>Speak with <col=800000>Ceril Carnillean</col> (uk=0 of the house south-west of East Ardougne castle)</col>
+line	<col=000080>Speak with <col=800000>Ceril Carnillean</col> (ground floor of the house south-west of East Ardougne castle)</col>
 step	2	2	Quick guide step 2
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<col=000080>Turn Valve 1 LEFT</col>
 step	3	2	Quick guide step 3
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
 line	<col=000080>Turn Valve 2 RIGHT</col>
 step	4	2	Quick guide step 4
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -29,7 +29,7 @@ line	<str>Turn Valve 2 RIGHT</str>
 line	
 line	<col=000080>Turn Valve 3 RIGHT</col>
 step	5	2	Quick guide step 5
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -39,7 +39,7 @@ line	<str>Turn Valve 3 RIGHT</str>
 line	
 line	<col=000080>Turn Valve 4 RIGHT</col>
 step	6	2	Quick guide step 6
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -51,7 +51,7 @@ line	<str>Turn Valve 4 RIGHT</str>
 line	
 line	<col=000080>Turn Valve 5 RIGHT</col>
 step	7	2	Quick guide step 7
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -65,7 +65,7 @@ line	<str>Turn Valve 5 RIGHT</str>
 line	
 line	<col=000080>Enter the <col=800000>Ardougne Sewers</col> east of the <col=800000>clocktower</col> (south of Valve 1) and talk to <col=800000>Clivet</col></col>
 step	8	3	Quick guide step 8
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -81,7 +81,7 @@ line	<str>Enter the Ardougne Sewers east of the clocktower (south of Valve 1) an
 line	
 line	<col=000080>Board the raft, and talk to <col=800000>Alomone</col> to the south.</col>
 step	9	3	Quick guide step 9
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -99,7 +99,7 @@ line	<str>Board the raft, and talk to Alomone to the south.</str>
 line	
 line	<col=000080>Kill <col=800000>Alomone</col> and loot the Carnillean armour from the chest.</col>
 step	10	4	Quick guide step 10
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -119,7 +119,7 @@ line	<str>Kill Alomone and loot the Carnillean armour from the chest.</str>
 line	
 line	<col=000080>Board the raft again and run back to the Carnilleans house.</col>
 step	11	4	Quick guide step 11
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -141,7 +141,7 @@ line	<str>Board the raft again and run back to the Carnilleans house.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ceril Carnillean</col> (quest incomplete!)</col>
 step	12	5	Quick guide step 12
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -165,7 +165,7 @@ line	<str>Talk to Ceril Carnillean (quest incomplete!)</str>
 line	
 line	<col=000080>Search the <col=800000>cupboard</col> in the room upstairs east of the staircase to find the evidence.</col>
 step	13	5	Quick guide step 13
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -191,7 +191,7 @@ line	<str>Search the cupboard in the room upstairs east of the staircase to find
 line	
 line	<col=000080>Enter the <col=800000>Ardougne Sewers</col> east of the <col=800000>clocktower</col> (south of Valve 1) and talk to <col=800000>Clivet</col> to receive a bottle of <col=800000>poison</col></col>
 step	14	5	Quick guide step 14
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -219,7 +219,7 @@ line	<str>Enter the Ardougne Sewers east of the clocktower (south of Valve 1) an
 line	
 line	<col=000080>Turn Valve 1 LEFT</col>
 step	15	5	Quick guide step 15
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -249,7 +249,7 @@ line	<str>Turn Valve 1 LEFT</str>
 line	
 line	<col=000080>Turn Valve 2 RIGHT</col>
 step	16	5	Quick guide step 16
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -281,7 +281,7 @@ line	<str>Turn Valve 2 RIGHT</str>
 line	
 line	<col=000080>Turn Valve 3 RIGHT</col>
 step	17	5	Quick guide step 17
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -315,7 +315,7 @@ line	<str>Turn Valve 3 RIGHT</str>
 line	
 line	<col=000080>Go to the basement of the Carnilleans house (ladder)</col>
 step	18	5	Quick guide step 18
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -351,7 +351,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<col=000080>Use the bottle of <col=800000>poison</col> on the cooking range.</col>
 step	19	5	Quick guide step 19
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -387,9 +387,9 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<col=000080>Talk to Ceril on the uk=0.</col>
+line	<col=000080>Talk to Ceril on the ground floor.</col>
 step	20	5	Quick guide step 20
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -425,11 +425,11 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<col=000080>Talk to Clivet.</col>
 step	21	5	Quick guide step 21
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -465,13 +465,13 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
 line	<col=000080>Turn Valve 4 RIGHT</col>
 step	22	5	Quick guide step 22
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -507,7 +507,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -515,7 +515,7 @@ line	<str>Turn Valve 4 RIGHT</str>
 line	
 line	<col=000080>Turn Valve 5 RIGHT</col>
 step	23	5	Quick guide step 23
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -551,7 +551,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -561,7 +561,7 @@ line	<str>Turn Valve 5 RIGHT</str>
 line	
 line	<col=000080>Go back to the cave and board the raft.</col>
 step	24	6	Quick guide step 24
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -597,7 +597,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -609,7 +609,7 @@ line	<str>Go back to the cave and board the raft.</str>
 line	
 line	<col=000080>Talk to <col=800000>Alomone</col>.</col>
 step	25	6	Quick guide step 25
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -645,7 +645,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -659,7 +659,7 @@ line	<str>Talk to Alomone.</str>
 line	
 line	<col=000080>Go back to the Carnilleans' house.</col>
 step	26	6	Quick guide step 26
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -695,7 +695,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -711,7 +711,7 @@ line	<str>Go back to the Carnilleans' house.</str>
 line	
 line	<col=000080>Talk to <col=800000>Butler Jones</col>.</col>
 step	27	6	Quick guide step 27
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -747,7 +747,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -765,7 +765,7 @@ line	<str>Talk to Butler Jones.</str>
 line	
 line	<col=000080>Go in the basement and search the <col=800000>crate</col> for a Chest key.</col>
 step	28	6	Quick guide step 28
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -801,7 +801,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -821,7 +821,7 @@ line	<str>Go in the basement and search the crate for a Chest key.</str>
 line	
 line	<col=000080>Go up the ladder and stairs and knock on the wall in the east room, and go up the ladder.</col>
 step	29	7	Quick guide step 29
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -857,7 +857,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -879,7 +879,7 @@ line	<str>Go up the ladder and stairs and knock on the wall in the east room, an
 line	
 line	<col=000080>Unlock and search the chest to find <col=800000>the scroll</col>.</col>
 step	30	7	Quick guide step 30
-line	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+line	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 line	
 line	<str>Turn Valve 1 LEFT</str>
 line	
@@ -915,7 +915,7 @@ line	<str>Go to the basement of the Carnilleans house (ladder)</str>
 line	
 line	<str>Use the bottle of poison on the cooking range.</str>
 line	
-line	<str>Talk to Ceril on the uk=0.</str>
+line	<str>Talk to Ceril on the ground floor.</str>
 line	
 line	<str>Talk to Clivet.</str>
 line	
@@ -938,7 +938,7 @@ line
 line	<str>Unlock and search the chest to find the scroll.</str>
 line	
 line	<col=000080>Return to Alomone.</col>
-done	<str>Speak with Ceril Carnillean (uk=0 of the house south-west of East Ardougne castle)</str>
+done	<str>Speak with Ceril Carnillean (ground floor of the house south-west of East Ardougne castle)</str>
 done	
 done	<str>Turn Valve 1 LEFT</str>
 done	
@@ -974,7 +974,7 @@ done	<str>Go to the basement of the Carnilleans house (ladder)</str>
 done	
 done	<str>Use the bottle of poison on the cooking range.</str>
 done	
-done	<str>Talk to Ceril on the uk=0.</str>
+done	<str>Talk to Ceril on the ground floor.</str>
 done	
 done	<str>Talk to Clivet.</str>
 done	

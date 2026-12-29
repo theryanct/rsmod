@@ -25,6 +25,8 @@ import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestRewards
@@ -205,7 +207,12 @@ constructor(
                             "Morytania.",
                     )
                 }
-            state == 0 -> runQuestSection(npc, dialogue, "Starting the quest", martinHooks())
+            state == 0 -> {
+                // "Of course I'll help." goes on as "Anything I can help with?" (#1643), past its two
+                // opening lines (the player has just said "So tell me about your problems.").
+                val help = mapOf("Of course I'll help." to { dialogue.branch("Starting the quest", "Anything I can help with?").drop(2) })
+                runQuestSection(npc, dialogue, "Starting the quest", LoopJumpHooks(martinHooks(), help))
+            }
             gardenersAsked() >= GARDENERS_NEEDED -> {
                 runQuestSection(npc, dialogue, "Returning to Martin", martinHooks())
                 VarPlayerIntMapSetter.set(player, FtVarBits.queen_check, 1)
@@ -828,5 +835,43 @@ internal object FtVarps : VarpReferences() {
 internal object FtVarpBuilds : VarpBuilder() {
     init {
         build("ft1_progress")
+    }
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
     }
 }
