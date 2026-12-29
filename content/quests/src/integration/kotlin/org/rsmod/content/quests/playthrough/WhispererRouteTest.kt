@@ -110,14 +110,13 @@ class WhispererRouteTest {
                     for (leg in WAY_DOWN) standAt(leg)
                     standAt(LOBBY)
                     standAt(START)
-                    server("her figure stands in the cathedral") { _ ->
-                        val scope = checkNotNull(world)
-                        checkNotNull(figureNear(scope)) { "no Odd Figure at $FIGURE_AT" }
-                    }
                 } else {
                     // Where the way in ends (Part.WayIn's last step), in the same kit.
                     standAt(START, teleport = true)
                 }
+                // The figure's real world spawn (npcs_members_infobox.toml), staged as every route test's world npcs.
+                worldNpc(FIGURE, FIGURE_AT)
+                expectNpc(FIGURE, near = FIGURE_AT, radius = 1)
                 if (part != Part.WayIn) {
                     server("she is killed as a player kills her, and her kill counts") { player ->
                         val scope = checkNotNull(world)
@@ -572,11 +571,12 @@ class WhispererRouteTest {
         val LOBBY = CoordGrid(2656, 6390, 0)
         /**
          * The plain route's tiles on each side of z 6400 (LassarUndercityRouteTest, 52486736277), from the rope down to
-         * the lobby: no strict leg crosses that line (rsmod-backlog#1704).
+         * the lobby: no strict leg crosses that line (rsmod-backlog#1704). 2644,6400 is on the straight run 2643-2645
+         * (the corner 2643,6400 had "no tile reaches" in 52488131988).
          */
         val WAY_DOWN =
             listOf(
-                CoordGrid(2629, 6400, 0), CoordGrid(2630, 6398, 0), CoordGrid(2641, 6398, 0), CoordGrid(2643, 6400, 0),
+                CoordGrid(2629, 6400, 0), CoordGrid(2630, 6398, 0), CoordGrid(2641, 6398, 0), CoordGrid(2644, 6400, 0),
                 CoordGrid(2654, 6404, 0), CoordGrid(2654, 6394, 0),
             )
         /** specs/whisperer.toml [arena]: the figure's tile, her floor (x 2643-2669, z 6353-6383); a start tile north. */
