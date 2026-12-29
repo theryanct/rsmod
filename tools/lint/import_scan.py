@@ -74,7 +74,13 @@ def scan(path):
     src = open(path, encoding="utf-8").read()
     imported = {m.split(".")[-1] for m in re.findall(r"^import ([\w.]+)\s*$", src, re.M)}
     imported |= set(re.findall(r"^import [\w.]+ as (\w+)", src, re.M))
-    declared = package_names(os.path.dirname(os.path.abspath(path)))
+    pkgdir = os.path.dirname(os.path.abspath(path))
+    declared = package_names(pkgdir)
+    # A test source set (src/integration, src/test) compiles against src/main, so the same package there counts too
+    # (#1169: RantzCaveTest used main's TransportFallback with no import). Not the other way round.
+    m = re.match(r"(.*[\\/]src[\\/])(integration|test)([\\/]kotlin[\\/].*)$", pkgdir)
+    if m and os.path.isdir(m.group(1) + "main" + m.group(3)):
+        declared |= package_names(m.group(1) + "main" + m.group(3))
     used = set(re.findall(r"(?<![\w.])([A-Z]\w*)", strip(src)))
     return sorted(u for u in used - imported - declared - BUILTIN if not u.isupper())
 
