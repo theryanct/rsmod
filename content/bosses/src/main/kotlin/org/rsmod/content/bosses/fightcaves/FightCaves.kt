@@ -74,7 +74,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   the highest monster whose number fits plus wave n minus that number, and 2, 6, 14, 30, 62 are
  *   two of a monster; 63 is TzTok-Jad. A Tz-Kek splits into two small Tz-Kek when it dies.
  * - Spawns (Wiki): five points used in the cycle SE, SW, C, NW, SW, SE, S, NW, C, SE, SW, S, NW,
- *   C, S; a run starts at a random place in the cycle (15 rotations). The highest-level monster
+ *   C, S; a run starts at a place in the cycle (15 rotations) set by the UTC minute of entry
+ *   (Wiki "TzHaar Fight Cave/Rotations", [rotationAt]). The highest-level monster
  *   takes the next point, the rest the following ones in level order.
  * - Attacks (Wiki): Tz-Kih drains a prayer point per attack; Tok-Xil and Ket-Zek melee next to
  *   the player and shoot (ranged / magic) from further off. Jad's are his spec's
@@ -180,7 +181,7 @@ constructor(
             mes("Someone is already fighting in the cave. Try again shortly.") // Authored (not Wiki).
             return
         }
-        setState(player, wave = 1, rotation = random.of(CYCLE.size))
+        setState(player, wave = 1, rotation = rotationAt(System.currentTimeMillis()))
         runs[player.uid.packed] = Run(player)
         telejump(walkable(START))
         // Karamja Easy: "Attempt the TzHaar Fight Pits or Fight Cave."
@@ -569,6 +570,23 @@ constructor(
         private val HEALER_POINTS = listOf(Spawn.SE, Spawn.S, Spawn.NW, Spawn.SW)
 
         fun inCave(c: CoordGrid): Boolean = c.level == 0 && c.x in 2368..2431 && c.z in 5056..5119
+
+        /**
+         * Wiki "TzHaar Fight Cave/Rotations": "The rotation is determined by the exact time when the player
+         * enters the caves. The rotation that the player will do changes exactly at every minute, except for
+         * Rotation 4, which lasts for two minutes"; its time gadget takes the UTC minutes since midnight mod 16,
+         * slots 0 and 15 both Rotation 4. [ROTATION_BY_SLOT] holds each slot's Wiki rotation as our start in
+         * [CYCLE], found from the page's first waves (Rotation 1: C, then NW SW, so 2).
+         */
+        fun rotationAt(epochMillis: Long): Int {
+            val minuteOfDay = Math.floorMod(epochMillis / 60_000L, 24L * 60L).toInt()
+            return ROTATION_BY_SLOT[minuteOfDay % ROTATION_SLOTS]
+        }
+
+        private const val ROTATION_SLOTS = 16
+
+        /** Slot (UTC minute of day mod 16) to its start in [CYCLE]: slot 0 Rotation 4 (12), 1 R2, 2 R9, 3 R11 ... 15 R4. */
+        private val ROTATION_BY_SLOT = intArrayOf(12, 13, 14, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
 
         /**
          * Wave [wave]'s monsters, highest first (Wiki wave table): Tz-Kih from 1, Tz-Kek 3,
