@@ -65,8 +65,7 @@ constructor(
         for (vine in VINES) onOpLoc1(vine.loc) { chopVine(vine) }
         onOpLoc1(BrimhavenLocs.stone_north) { crossStones(south = true) }
         onOpLoc1(BrimhavenLocs.stone_south) { crossStones(south = false) }
-        // The inner pipe (21727) is an agility.tsv row; the entrance pipe (21728) waits for a source of its sides.
-        logger.info { "Brimhaven Dungeon: entrance pipe not built (which end faces the entrance has no source)" }
+        logger.info { "Brimhaven Dungeon: pipes not built (no diary task; agility shortcuts backlog)" }
     }
 
     /* Saniboch */
