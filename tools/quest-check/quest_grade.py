@@ -389,6 +389,12 @@ def obj_names(o):
     return out
 
 
+def reward_entries(rw):
+    """[rewards] objs a Wiki reward bullet can name: `items`, `choice` and `keep` (QuestRewards.keepItems: a quest item
+    the player keeps at the end, e.g. Dragon Slayer II's locator orb, which the Wiki lists as a reward)."""
+    return [i for k in ("items", "choice", "keep") for i in (rw.get(k, []) or [])]
+
+
 def known_obj(name):
     """True when [name] is some obj's cache name (so a reward bullet naming it is an item)."""
     names = SL.cache_names("obj")
@@ -780,7 +786,20 @@ def grade(path, repo, wiki, notes):
         if got is None or int(got) != want:
             bad += 1
             f("error", "wrong_reward", "[rewards].xp", f"Wiki {want} {skill} xp, spec {got}")
-    reward_objs = {n for i in (rw.get("items", []) or []) + (rw.get("choice", []) or []) for n in obj_names(i.get("obj", ""))}
+    # A `keep` obj is never granted by the ending (QuestRewards.keepItems), so it counts as a delivered Wiki reward only
+    # when the spec itself gives it (a give: action or a [[drops]] row). One given by Kotlin isn't seen here: warned.
+    spec_gives = set(re.findall(r'"give:([\w+]+)', json.dumps({k: v for k, v in data.items()
+                                                                if k not in ("item_sources", "test", "rewards")})))
+    spec_gives |= {d.get("obj") for d in data.get("drops", []) or [] if isinstance(d, dict)}
+    given_entries = []
+    for i in reward_entries(rw):
+        o = i.get("obj", "")
+        if i in (rw.get("keep", []) or []) and o not in spec_gives:
+            f("warn", "keep_not_given", "[rewards].keep",
+              f"'{o}' is kept but no give: or [[drops]] row in the spec gives it: not counted as a Wiki reward")
+            continue
+        given_entries.append(i)
+    reward_objs = {n for i in given_entries for n in obj_names(i.get("obj", ""))}
     bullets = [b.strip() for b in re.findall(r"^\*(.*)$", qr, re.M)]
     for b in bullets:
         if "SCP" in b or UNLOCK.search(b):
@@ -794,7 +813,8 @@ def grade(path, repo, wiki, notes):
             bad += 1
             f("error", "wrong_reward", "[rewards].items", f"Wiki reward '{norm(b)[:80]}' has no matching [rewards].items obj")
     wiki_reward_links = set(links(qr)) | link_names(qr)
-    for it in (rw.get("items", []) or []) + (rw.get("choice", []) or []):
+    # Given rewards only: a `keep` item is one got mid-quest and kept (QUEST_SCHEMA.md), on the Wiki's reward list or not.
+    for it in [i for k in ("items", "choice") for i in (rw.get(k, []) or [])]:
         o = it.get("obj", "")
         if o and not reward_obj_matches(o, qr, wiki, repo):
             parts += 1
