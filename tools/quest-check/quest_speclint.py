@@ -622,6 +622,16 @@ def kotlin_npc_refs(repo, names, exclude_pkg):
     return {n: sorted(v) for n, v in refs.items()}
 
 
+def speaker_names(data, repo):
+    """npc -> lower-case transcript names the spec's [speakers] gives it, spread over each npc's multinpc family
+    (a speaker mapped to a _vis child names its base and siblings too)."""
+    out = {}
+    for name, npc in (data.get("speakers") or {}).items():
+        for m in family_of(str(npc), repo):
+            out.setdefault(m, set()).add(str(name).strip().lower())
+    return out
+
+
 def family_of(npc, repo):
     """npc plus every multinpc relative (npc_multinpc_families.tsv 'multi' rows)."""
     fam = {npc}
@@ -1455,10 +1465,14 @@ def lint_spec(path, repo, wiki, ctx):
         speakers = transcript_speakers(wiki, page) if page else None
         if di:
             speakers = (speakers or set()) | di[4]
+        named = speaker_names(data, repo)
         for t, npcs, all_authored in talk_npcs:
             for n in npcs:
+                # [speakers] maps a transcript name to this npc (or one of its multinpc family): that name counts as
+                # the npc's, but only where the quest's transcript names it as a speaker. The "own Transcript page"
+                # check below stays on the npc's real names, so a mapped name that speaks nowhere isn't let through.
                 cands = npc_display_names(n, fam)
-                if speakers and cands & speakers:
+                if speakers and (cands | named.get(n, set())) & speakers:
                     continue
                 if any(transcript_speakers(wiki, c.title().replace(" ", "_")) is not None for c in cands):
                     continue
