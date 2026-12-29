@@ -37,6 +37,8 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.grandmuseum.MuseumDisplay
+import org.rsmod.content.quests.grandmuseum.showMuseumDisplay
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.events.EventBus
@@ -195,18 +197,12 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.inspectFullDisplay() {
-        // Wiki: Transcript:Xerna's Diadem ("Inspecting with the diadem on display").
-        mesbox(
-            "The diadem on display here dates back to the earliest days of Varlamore. It was made for the hero Xerna " +
-                "and it is believed she wore it when she wed her long-time companion, Quoatlos."
-        )
-        // Wiki: Transcript:Xerna's Diadem.
-        mesbox(
-            "While the diadem was safely displayed here for many years, it was recently stolen by an unknown party. " +
-                "However, thanks to a helpful adventurer, the diadem was quickly recovered."
-        )
-    }
+    /**
+     * The Grand Museum's displays open `fortis_museum` (Wiki, Kualti Daggers: "inspecting any variant will show
+     * an interface containing the display"), so the recovered diadem's card shows there like the others'.
+     * Text: Wiki Transcript:Xerna's Diadem ("Inspecting with the diadem on display"), its two paragraphs.
+     */
+    private fun ProtectedAccess.inspectFullDisplay() = showMuseumDisplay(DIADEM_DISPLAY)
 
     private suspend fun ProtectedAccess.investigateTools() {
         if (state != INVESTIGATE) return
@@ -723,6 +719,19 @@ constructor(
                 "adventurer, the diadem has been recovered and will soon be back on display."
 
         private const val DIADEM_OPTION = "I found Xerna's Diadem..."
+
+        /** Wiki: Transcript:Xerna's Diadem ("Inspecting with the diadem on display"); title: the loc's name. */
+        private val DIADEM_DISPLAY =
+            MuseumDisplay(
+                EaaLocs.display_full,
+                "Xerna's Diadem",
+                listOf(
+                    "The diadem on display here dates back to the earliest days of Varlamore. It was made for the hero " +
+                        "Xerna and it is believed she wore it when she wed her long-time companion, Quoatlos.",
+                    "While the diadem was safely displayed here for many years, it was recently stolen by an unknown " +
+                        "party. However, thanks to a helpful adventurer, the diadem was quickly recovered.",
+                ),
+            )
 
         private val HERMINIUS_TOPICS =
             listOf(
