@@ -73,6 +73,10 @@ constructor(
     private val lastSteps by lazy {
         AgilityData.obstacles.groupBy { it.course }.mapValues { (_, list) -> list.maxOf { it.step } }
     }
+    /** A course's requirement: its lowest obstacle level (the Wiki's course table: Draynor 1, Ardougne 90). */
+    private val courseLevels by lazy {
+        AgilityData.obstacles.groupBy { it.course }.mapValues { (_, list) -> list.minOf { it.level } }
+    }
 
     override fun ScriptContext.startup() {
         val registered = HashSet<Int>()
@@ -227,8 +231,12 @@ constructor(
             return
         }
         val markSpawn = course.markSpawn
-        // A [bonus]% more marks: the 1/markChance lap roll scaled by 1 + bonus/100.
-        if (markSpawn != null && random.of(course.markChance * 100) < 100 + bonus) {
+        // A [bonus]% more marks: the 1/markChance lap roll scaled by 1 + bonus/100. Wiki "Agility"
+        // (Mod Ash): "If your unboosted level is 20 higher than required for the course, the rate is
+        // reduced to 20% of its normal rate", not gradually.
+        val nerfed = player.baseAgilityLvl >= (courseLevels[course.key] ?: 1) + MARK_NERF_LEVELS
+        val scale = if (nerfed) MARK_NERF_DIVISOR else 1
+        if (markSpawn != null && random.of(course.markChance * 100 * scale) < 100 + bonus) {
             objRepo.add(AgilityObjs.mark_of_grace, resolve(markSpawn), MARK_DURATION, player)
             mes("A Mark of Grace appears on the course.")
         }
@@ -457,6 +465,10 @@ constructor(
         abs(a.x - b.x) + abs(a.z - b.z) + if (a.level != b.level) OTHER_FLOOR else 0
 
     private companion object {
+        /** Levels over the course's requirement from which marks spawn at a fifth of the rate. */
+        const val MARK_NERF_LEVELS = 20
+        const val MARK_NERF_DIVISOR = 5
+
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
         const val APE_ATOLL = "apeatoll"
