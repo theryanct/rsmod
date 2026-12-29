@@ -331,8 +331,15 @@ constructor(
 
     private fun ProtectedAccess.toKazgar() = telejump(MISTAG_TO_KAZGAR)
 
-    private fun ProtectedAccess.enterCity() {
+    private suspend fun ProtectedAccess.enterCity() {
         if (!player.isQuestComplete(DTTD)) {
+            // Transcript "Trying to enter Dorgesh-Kaan": with Zanik along, the door's guard turns you away.
+            if (zanik(player) != null) {
+                val guard = npcRepo.findAll(ZoneKey.from(player.coords), 1).firstOrNull { it.type.id == DttdNpcs.city_guard.id }
+                val speakers = zanikSpeaker + ("Cave goblin guard" to DttdNpcs.city_guard)
+                runQuestSection(guard, dialogue, "Trying to enter Dorgesh-Kaan", speakers = speakers)
+                return
+            }
             mes("The door is locked.") // Authored (not Wiki).
             return
         }
@@ -1623,6 +1630,8 @@ internal object DttdNpcs : NpcReferences() {
     val sigmund = find("dttd_sigmund_melee")
     val mill_guard = find("dttd_ham_guard_mill")
     val urtag = find("dorgesh_urtaq")
+    /** The guard by Dorgesh-Kaan's double door in the mines (spawn 3318,9602; cache op1 Talk-to). */
+    val city_guard = find("cave_goblin_guard2")
     val deacon = find("favour_deacon")
     val ham_member = find("favour_male_ham_civilian")
     val stealth_guards =
