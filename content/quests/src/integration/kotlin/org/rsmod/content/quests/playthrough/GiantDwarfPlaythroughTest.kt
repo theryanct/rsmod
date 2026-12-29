@@ -112,8 +112,10 @@ class GiantDwarfPlaythroughTest {
                     "magic_spellbook:telegrab",
                     "dwarf_perfect_right_boot",
                     near = RIGHT_BOOT,
-                    // Authored: from inside the house (the runner has no window line of sight outside).
-                    from = RIGHT_BOOT.translate(1, 0),
+                    // Authored: from inside the house (the runner has no window line of sight outside), on the
+                    // tile south of the boot, where strict's own walk ends (2836,10225; east of it, 2837,10226,
+                    // can't be walked to: rsmod-backlog#1330).
+                    from = RIGHT_BOOT.translate(0, -1),
                     expectDialogue = true,
                 )
                 expectCarrying("dwarf_perfect_pair_of_boots")
