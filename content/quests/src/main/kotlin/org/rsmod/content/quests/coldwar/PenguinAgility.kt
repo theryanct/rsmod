@@ -191,7 +191,9 @@ constructor(
     private suspend fun ProtectedAccess.continueStones() {
         if (!canRun()) return
         val at = STONES.indexOf(player.coords)
-        if (at < 0) {
+        // The last stone is the far shore's own ground: from it there is nothing left to jump, so no XP
+        // (rsmod-backlog#1307: walking back onto it paid the stones' XP again and again).
+        if (at < 0 || at == STONES.lastIndex) {
             mes("You can't reach that from here.") // Authored (not Wiki).
             return
         }
