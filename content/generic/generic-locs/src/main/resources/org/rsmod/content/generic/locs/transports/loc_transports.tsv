@@ -1872,13 +1872,9 @@
 18325	Climb-down	1512	3416	1	1512	3416	0		2	Ladder
 32403	Enter	1483	3549	0	1483	9951	3		1	Crypt Entrance
 32401	Climb-up	1483	9951	3	1483	3549	0		2	Ladder
-27201	Climb	1561	3596	0	1561	3592	1		1	Stairs
 27202	Climb	1561	3592	1	1561	3596	0		1	Stairs
-27201	Climb	1562	3596	0	1562	3592	1		1	Stairs
 27202	Climb	1562	3592	1	1562	3596	0		1	Stairs
-27201	Climb	1579	3590	0	1579	3586	1		1	Stairs
 27202	Climb	1579	3586	1	1579	3590	0		1	Stairs
-27201	Climb	1580	3590	0	1580	3586	1		1	Stairs
 27202	Climb	1580	3586	1	1580	3590	0		1	Stairs
 42207	Climb-up	1509	3595	0	1509	3593	1		2	Ladder
 42208	Climb-down	1509	3593	1	1509	3590	0		2	Ladder
@@ -3207,18 +3203,12 @@
 20281	Climb-up	2166	4409	2	2800	5160	0		2	Ladder
 20285	Climb-down	3286	9275	2	3286	9273	0		2	Ladder
 20284	Climb-up	3286	9273	0	3286	9275	2		2	Ladder
-20284	Climb-up	3323	9240	0	3323	9242	2		2	Ladder
 20285	Climb-down	3323	9242	2	3323	9240	0		2	Ladder
-20284	Climb-up	3317	9251	0	3317	9249	2		2	Ladder
 20285	Climb-down	3317	9249	2	3317	9251	0		2	Ladder
-20284	Climb-up	3317	9223	0	3317	9225	2		2	Ladder
 20285	Climb-down	3317	9225	2	3317	9223	0		2	Ladder
 20287	Climb-down	3268	9228	2	3257	9226	0		2	Ladder
-20286	Climb-up	3257	9226	0	3268	9228	2		2	Ladder
 20285	Climb-down	3267	9220	2	3267	9222	0		2	Ladder
-20284	Climb-up	3267	9222	0	3267	9220	2		2	Ladder
 20285	Climb-down	3270	9274	2	3272	9274	0		2	Ladder
-20284	Climb-up	3272	9274	0	3270	9274	2		2	Ladder
 20285	Climb-down	3272	9235	2	3270	9235	0		2	Ladder
 20284	Climb-up	3270	9235	0	3272	9235	2		2	Ladder
 20284	Climb-up	3280	9254	0	3280	9256	2		2	Ladder
@@ -5114,9 +5104,9 @@
 36197	Channel	3033	6068	0	3283	6058	0		1	Teleport Platform
 36690	Enter	3225	6046	0	3225	12445	0		1	Cave
 36691	Exit	3225	12445	0	3225	6046	0		1	Steps
-36387	Climb	3263	6078	0	3268	6082	2		1	up Crystal Staircase
-36387	Climb	3264	6078	0	3268	6082	2		1	up Crystal Staircase
-36390	Climb	3268	6082	2	3263	6078	0		1	down Crystal Staircase
+36387	Climb up	3263	6078	0	3268	6082	2		1	Crystal Staircase
+36387	Climb up	3264	6078	0	3268	6082	2		1	Crystal Staircase
+36390	Climb down	3268	6082	2	3263	6078	0		1	Crystal Staircase
 36614	Travel	3256	6082	2	3232	12537	0		1	Teleport Platform
 36614	Travel	3256	6083	2	3232	12537	0		1	Teleport Platform
 36614	Travel	3254	6081	2	3232	12537	0		1	Teleport Platform
@@ -5535,8 +5525,3 @@
 23216	Open	2726	10168	0	2725	10168	0		1	Gate
 63856	Enter	2803	3994	0	2719	10482	0		2	Cave entrance
 63699	Exit	2719	10482	0	2802	3994	0		2	Cave exit
-# Hand-added (not in the plugin data; keep on regeneration): Monk's Friend's stone circle ladder,
-# placed by MonksFriend.kt (the cache map has none). Without these rows the Clock Tower's 17384
-# rows 5 tiles away claim it and send the player to the Clock Tower basement.
-17384	Climb-down	2561	3221	0	2561	9621	0		2	Ladder
-17384	Climb-down	2562	3222	0	2562	9622	0		2	Ladder

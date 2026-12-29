@@ -118,8 +118,10 @@
 #
 # Climbs the generated file misses (tools/ci/climb_pairs.py baseline, 2026-12-12). Source: the Shortest Path plugin's
 # transports.tsv (Skretzo/shortest-path, BSD 2-Clause) rows for these locs, ungated, newer than the generated file's
-# copy, or lost to the generator's old one-word option split ("Climb up Crystal Staircase"). balance40up: the
-# plugin's row is for 16665, an older id of the same Yanille agility dungeon staircase on the same tile.
+# copy. balance40up: the plugin's row is for 16665, an older id of the same Yanille agility dungeon staircase on the
+# same tile. The Crystal Staircase rows were lost to the generator's old one-word option split ("Climb up Crystal
+# Staircase"). Since the 12-29 regeneration (rsmod-backlog#1286) loc_transports.tsv has them as well; rows only add
+# up, and ServedClimbsTest's hand-block case names these, so they stay.
 23562	Climb-up	2578	9584	0	2567	9524	0		1	balance40up
 61609	Climb-down	2503	7382	0	3702	3186	0		1	castle_drakan_stairs_down_invisible_1x3
 32579	Climb-up	3603	9611	0	3606	3215	0		1	myq4_hideout_exit
@@ -482,3 +484,10 @@
 # (1318,10188,2), the foot going down.
 34530	Climb	1313	10188	1	1318	10188	2		1	karuulm_wall_stairs
 34531	Climb	1318	10188	2	1313	10188	1		1	karuulm_wall_stairs_top
+#
+# Monk's Friend's stone circle ladder, placed by MonksFriend.kt (the cache map has none, and the plugin data
+# doesn't record it). Without these rows the Clock Tower's 17384 rows 5 tiles away claim it and send the player
+# to the Clock Tower basement. Moved here from the end of loc_transports.tsv, where a regeneration drops them
+# (rsmod-backlog#1286).
+17384	Climb-down	2561	3221	0	2561	9621	0		2	Ladder
+17384	Climb-down	2562	3222	0	2562	9622	0		2	Ladder

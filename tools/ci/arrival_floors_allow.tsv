@@ -1,15 +1,5 @@
 # Landings tools/ci/arrival_floors.py accepts: x,z,level<TAB>reason. A row that no longer fails must be removed.
 # Rows the player can't use: the transport's object isn't on our map within 6 tiles (TransportFallback's radius).
-1561,3592,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
-1562,3592,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
-1579,3586,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
-1580,3586,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
-3267,9220,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
-3268,9228,2	Sophanem tunnels ladder 20286, loc_transports.tsv: no such ladder on our map, can't be clicked
-3270,9274,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
-3317,9225,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
-3317,9249,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
-3323,9242,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
 # Real floors beside an open edge of the map itself.
 2145,4716,1	Underground Pass collapsed bridge: lands on the ledge; one bare tile beside it leads nowhere
 2145,4720,1	Underground Pass collapsed bridge: lands on the ledge; a bare tile on the same ledges is the map's own
