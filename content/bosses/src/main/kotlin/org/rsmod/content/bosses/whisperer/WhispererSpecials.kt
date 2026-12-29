@@ -155,7 +155,7 @@ public class WhispererSpecials internal constructor(
         target.mes(SCREECH_LINE)
         val run = ScreechRun(target, now)
         val (dx, dz) = offset()
-        val hps = random.shuffled(PILLAR_HITPOINTS)
+        val hps = pillarHitpoints(PILLAR_PAIRS[random.of(PILLAR_PAIRS.size)])
         for ((i, tile) in PILLAR_TILES.withIndex()) {
             val real = Npc(npcTypes[WhispererSpecialNpcs.pillar], tile)
             val shadow = Npc(npcTypes[WhispererSpecialNpcs.pillar_shadow], tile.translate(dx, dz))
@@ -406,8 +406,27 @@ public class WhispererSpecials internal constructor(
         const val SCREECH_SANITY: Int = 45
         const val SCREECH_PILLAR_DAMAGE: Int = 20
         const val PILLAR_MAX_HP: Int = 60
-        /** Wiki: 20, 40 or 60; ours (the original server's): six of 20, one 40, one 60, drawn each time. */
-        val PILLAR_HITPOINTS: List<Int> = listOf(20, 20, 20, 20, 20, 20, 40, 60)
+        /**
+         * Wiki: 20, 40 or 60, "look for the 60-health pillar, and then look for a 40-health pillar nearby the 60-health
+         * pillar". Ours: six of 20, one 40 and one 60, the 40 and the 60 drawn as one of these pairs ([PILLAR_TILES]
+         * indices, the 40's first): pillars whose squares behind are at most 5 tiles apart, so a player who hides right
+         * runs from the 40's to the 60's, and from a 20's beside the 40 to the 40's, within [SCREECH_INTERVAL] with 2 ticks
+         * to spare (WhispererRouteTest walks every pair on the real map). Our own layout: none may deal a screech that
+         * a right hide can't avoid (52489789956: a 40 and a 60 13 tiles apart, 6 ticks).
+         */
+        val PILLAR_PAIRS: List<Pair<Int, Int>> =
+            listOf(0 to 1, 0 to 2, 1 to 2, 1 to 3, 2 to 3, 2 to 4, 3 to 4, 3 to 5, 4 to 5, 4 to 6, 5 to 6, 5 to 7, 6 to 7)
+                .flatMap { (a, b) -> listOf(a to b, b to a) }
+
+        /** Each pillar's health for a drawn [pair] (the 40's index, the 60's): the rest 20. */
+        fun pillarHitpoints(pair: Pair<Int, Int>): List<Int> =
+            PILLAR_TILES.indices.map {
+                when (it) {
+                    pair.first -> 40
+                    pair.second -> 60
+                    else -> 20
+                }
+            }
         /** Estimate (the original server's): the first screech 14 ticks in, then every 6; the fragment off after 9. */
         const val SCREECH_FIRST_TICKS: Int = 14
         const val SCREECH_INTERVAL: Int = 6

@@ -2,6 +2,7 @@
 
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -11,9 +12,10 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.BossDifficulty
-import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.isInPvnCombat
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.testing.GameTestState
@@ -36,6 +38,7 @@ import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -73,6 +76,44 @@ class WhispererRouteTest {
     @Test
     fun GameTestState.`strict - from her cathedral, a real kill through her specials and enrage, and back up`() =
         cathedral(SEEDS.first(), Part.Fight)
+
+    /**
+     * Our own pillar layout (WhispererSpecials.PILLAR_PAIRS) on the real map: in every draw a player who hides right
+     * reaches the 40's square from a 20's beside it, and the 60's from the 40's, running, within a screech's gap with 2
+     * ticks to spare: no draw deals a screech nobody can avoid (52489789956: the 40 and the 60 13 tiles apart).
+     */
+    @Test
+    fun GameTestState.`strict - every draw of her screech pillars leaves a hide a running player makes in time`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        val map = collision
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, ChildInjectorProbe::class) {
+                standAt(START, teleport = true)
+                server("every pair of the 40 and the 60 walked, square to square") { _ ->
+                    val scope = checkNotNull(world)
+                    val size = scope.npcTypes.values.first { it.internalName == PILLAR }.size
+                    val routes = RouteFinding(map)
+                    val bad = ArrayList<String>()
+                    for (pair in WhispererSpecials.PILLAR_PAIRS) {
+                        val hps = WhispererSpecials.pillarHitpoints(pair)
+                        check(hps.count { it == 40 } == 1 && hps.count { it == 60 } == 1) { "draw $pair: $hps" }
+                        val forty = WhispererSpecials.PILLAR_TILES[pair.first]
+                        val sixty = WhispererSpecials.PILLAR_TILES[pair.second]
+                        val last = squareSteps(map, routes, behind(forty, size), behind(sixty, size))
+                        val first =
+                            WhispererSpecials.PILLAR_TILES.indices.filter { it != pair.first && it != pair.second }
+                                .minOf { squareSteps(map, routes, behind(WhispererSpecials.PILLAR_TILES[it], size), behind(forty, size)) }
+                        println("WHISP-PILLAR-DRAW 40 at $forty, 60 at $sixty: a 20's to the 40's $first tiles, the 40's to the 60's $last")
+                        if (first > HIDE_STEPS || last > HIDE_STEPS) bad += "40 $forty, 60 $sixty: $first, $last"
+                    }
+                    check(bad.isEmpty()) { "draws a running player can't hide through in ${HIDE_STEPS} tiles: $bad" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
 
     /** Which part of the route a test plays: the way in, the fight from the cathedral on, or the whole of it. */
     private enum class Part {
@@ -137,6 +178,41 @@ class WhispererRouteTest {
         }
         println("WHISPERER-ROUTE $fought")
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
+    }
+
+    /** "The 2x2 square directly behind a pillar" (WhispererSpecials.covers): the two rows north of its [size]. */
+    private fun behind(tile: CoordGrid, size: Int): List<CoordGrid> =
+        (0..1).flatMap { dx -> (0..1).map { dz -> CoordGrid(tile.x + dx, tile.z + size + dz, tile.level) } }
+
+    /**
+     * The tiles a player runs from the worst tile of [from] to the nearest of [to] (the route finder's walk on the real
+     * map: its waypoints' lengths); a square with no walkable tile counts [UNREACHABLE].
+     */
+    private fun squareSteps(map: CollisionFlagMap, routes: RouteFinding, from: List<CoordGrid>, to: List<CoordGrid>): Int {
+        fun open(c: CoordGrid) = map.isZoneAllocated(c.x, c.z, c.level) && (map[c.x, c.z, c.level] and CollisionFlag.BLOCK_WALK) == 0
+        val starts = from.filter(::open)
+        val goals = to.filter(::open)
+        if (starts.isEmpty() || goals.isEmpty()) return UNREACHABLE
+        return starts.maxOf { a ->
+            goals.minOf { b ->
+                if (a == b) {
+                    0
+                } else {
+                    val route = routes.findRoute(level = a.level, srcX = a.x, srcZ = a.z, destX = b.x, destZ = b.z, moveNear = false, maxWaypoints = 64)
+                    if (!route.success) {
+                        UNREACHABLE
+                    } else {
+                        var at = a
+                        var n = 0
+                        for (w in route.waypoints) {
+                            n += maxOf(kotlin.math.abs(w.x - at.x), kotlin.math.abs(w.z - at.z))
+                            at = CoordGrid(w.x, w.z, a.level)
+                        }
+                        n
+                    }
+                }
+            }
+        }
     }
 
     private fun fight(scope: GameTestScope, player: Player, map: CollisionFlagMap, seed: Long): String {
@@ -232,6 +308,7 @@ class WhispererRouteTest {
         private var bindUntil = -1
         private var stepped = 0
         private var lastDodgeAim: CoordGrid? = null
+        private val routes = RouteFinding(collision)
 
         inner class Seen : NpcInfoProtocol by NoopNpcInfo {
             /** Tick -> style of a shot whose hit is queued then. */
@@ -264,6 +341,8 @@ class WhispererRouteTest {
         private var lastPrayer = MISSILES_PRAYER
 
         fun react(npc: Npc): Boolean {
+            // Every game message the player gets (a refusal names why a click did nothing); the client keeps one tick's.
+            for (m in scope.client.filterIsInstance<MessageGame>()) println("WHISP-MSG $now: ${m.message}")
             val fight = script.fight(boss) ?: return false
             if (fight.enraged && !enraged) {
                 enraged = true
@@ -373,9 +452,14 @@ class WhispererRouteTest {
             println(
                 "WHISP-SOUL $now: ${target.phrase} at ${target.shadow.coords} hp ${target.shadow.hitpoints}; " +
                     "attacking ${if (on === target.shadow) "it" else on?.type?.internalName ?: "nothing"}; player at ${player.coords}; " +
-                    "dead ${run.souls.count { it.dead }} of ${run.souls.size}"
+                    "dead ${run.souls.count { it.dead }} of ${run.souls.size}; in combat ${player.isInPvnCombat()}"
             )
-            if (on !== target.shadow) with(scope) { clickAttack(target.shadow) }
+            if (on !== target.shadow) {
+                val c = target.shadow.coords
+                val route = routes.findRoute(level = c.level, srcX = player.coords.x, srcZ = player.coords.z, destX = c.x, destZ = c.z, moveNear = true)
+                println("WHISP-SOUL-CLICK $now: route to ${c}: success ${route.success}, alternative ${route.alternative}, ${route.waypoints.map { "${it.x},${it.z}" }}")
+                with(scope) { clickAttack(target.shadow) }
+            }
             return true
         }
 
@@ -606,6 +690,11 @@ class WhispererRouteTest {
          * crossings are the plain route's own diagonals and straights: 2630,6399-2629,6400, 2642,6399-2643,6400 and
          * 2654,6399-2654,6400.
          */
+        const val PILLAR = "whisperer_screech_safespot"
+        /** A screech's gap (WhispererSpecials.SCREECH_INTERVAL, an estimate) less 2 ticks to react, 2 tiles a tick run. */
+        const val HIDE_STEPS = (WhispererSpecials.SCREECH_INTERVAL - 2) * 2
+        const val UNREACHABLE = 999
+
         val WAY_DOWN =
             listOf(
                 CoordGrid(2629, 6400, 0), CoordGrid(2630, 6399, 0), CoordGrid(2630, 6398, 0), CoordGrid(2641, 6398, 0),
@@ -628,3 +717,4 @@ class WhispererRouteTest {
         const val DEATH_TICKS = 30
     }
 }
+
