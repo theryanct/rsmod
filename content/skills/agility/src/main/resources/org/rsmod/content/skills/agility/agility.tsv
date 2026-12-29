@@ -502,6 +502,14 @@ shortcut	tlati_tree_area_shortcut_top,tlati_tree_area_shortcut_bottom	43	0	human
 # from its own side (the end logs block the way back).
 shortcut	karam_dungeon_bamboo_logbalance1	30	10	human_walk_logbalance	7	2682,9506,0	2687,9506,0
 shortcut	karam_dungeon_bamboo_logbalance3	1	10	human_walk_logbalance	7	2687,9506,0	2682,9506,0
+# Brimhaven Dungeon pipe (Wiki "Pipe (Brimhaven Dungeon)", id 21727: "34 Agility is required to get from the red
+# dragons to black demons, but the shortcut has no requirements when going the opposite direction", 10 xp). One loc
+# for both ends, so one row with a level per direction (34/1: side A to side B, then back). Tiles and ticks: Shortest
+# Path agility_shortcuts.tsv 21727 2698,9500 <-> 2698,9492, duration 13 (the Wiki's map box spans z 9493-9500). Side
+# A is the dragons' end: the world spawns put the red dragons at z 9500+ and the black demons at z 9479-9489. Anim as
+# the other pipes. Not built: the entrance pipe 21728 (Wiki: 22 toward the moss giants, 1 toward the entrance); the
+# moss giants spawn on both sides of it, so which end faces the entrance has no source yet.
+shortcut	karam_dungeon_pipe	34/1	10	human_doublepipesqueeze	13	2698,9500,0	2698,9492,0
 # Item-gated shortcuts (cluster 6): the mith grapple routes. Items: Wiki "Mith grapple": "used
 # together with any crossbow (excluding the love crossbow, light, and heavy ballistae) ... Both
 # items must be equipped" (the cache gives the love crossbow category_55 and the ballistae

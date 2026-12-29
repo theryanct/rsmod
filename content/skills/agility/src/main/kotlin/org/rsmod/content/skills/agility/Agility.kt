@@ -297,16 +297,18 @@ constructor(
         // Item and other-skill refusals are silent: neither the Wiki nor the cache gives their
         // lines (Wiki "Mith grapple": "Both items must be equipped"; levels per shortcut page).
         if (!hasItems(shortcut.items) || !hasSkills(shortcut.skills)) return
-        if (player.agilityLvl < shortcut.level) {
-            mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
+        val a = resolve(shortcut.sideA)
+        val b = resolve(shortcut.sideB)
+        val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
+        // A row's level is for side A to side B; a `level/back` row has its own level the other way.
+        val need = if (end == a) shortcut.levelBack ?: shortcut.level else shortcut.level
+        if (player.agilityLvl < need) {
+            mes("You need an Agility level of $need to use this shortcut.")
             return
         }
         val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }
         // Dorgesh-Kaan Agility Course: delicate parts only go by the grapple route.
         if (dorgesh && !agilityLegAllowed()) return
-        val a = resolve(shortcut.sideA)
-        val b = resolve(shortcut.sideB)
-        val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
         if (end == a && shortcut.locs.any { it in ONE_WAY_LOCS }) {
             // Authored (not Wiki); the item-gated rows refuse silently (no source gives a line).
             if (shortcut.items == null) mes("You can't climb back up the rocks from here.")

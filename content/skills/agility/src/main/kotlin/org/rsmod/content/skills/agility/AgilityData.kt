@@ -42,6 +42,11 @@ internal object AgilityData {
         val items: Items? = null,
         /** Other skills' levels the Wiki requires (column 14): stat name -> level. */
         val skills: Map<String, Int> = emptyMap(),
+        /**
+         * The level from side B back to side A when the Wiki gives each direction its own (column 3
+         * written `<A to B>/<B to A>`), or null when [level] holds both ways.
+         */
+        val levelBack: Int? = null,
     )
 
     /**
@@ -187,7 +192,8 @@ internal object AgilityData {
                     shortcuts.add(
                         Shortcut(
                             locs = p[1].split(','),
-                            level = p[2].toInt(),
+                            level = p[2].substringBefore('/').toInt(),
+                            levelBack = p[2].substringAfter('/', "").takeIf { it.isNotEmpty() }?.toInt(),
                             xp = p[3].toDouble(),
                             anim = p[4],
                             ticks = p[5].toInt(),
