@@ -10,6 +10,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -25,6 +26,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.zogre.ZogreBell
@@ -96,6 +98,8 @@ constructor(
         onLocOpLabel(locTypes, HandLocs.bell, "Ring") { ringBell() }
         onNpcOpLabel(npcTypes, HandNpcs.sandy, "Pickpocket") { pickpocketSandy(it) }
         onLocOpLabel(locTypes, HandLocs.desk, "Search") { searchDesk() }
+        // The vial for his teleport, used on him: his talk, which takes it in its vial branch.
+        onOpNpcU(HandNpcs.zavistic, HandObjs.vial) { questTalk(it.npc, HandNpcs.zavistic) }
         onOpLocU(HandLocs.coffee, HandObjs.truth_serum) { pourSerum() }
         onOpLocU(HandLocs.counter, HandObjs.rose_lens) { focusLens() }
 
