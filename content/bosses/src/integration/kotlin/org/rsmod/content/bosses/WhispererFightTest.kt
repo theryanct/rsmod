@@ -19,6 +19,7 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.isInPvnCombat
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -258,6 +259,35 @@ class WhispererFightTest {
             }
         }
 
+    /**
+     * Wiki "The Whisperer/Strategies", Soul Siphon: the souls are killed in the Shadow Realm while she fights the player,
+     * "a venator bow can kill all of the spirits", and the venator bow's bounce works "in a multicombat area" (Venator
+     * bow): a player she has in combat can attack a soul. Single-way, PvNCombatScript refuses it ("I'm already under
+     * attack.", 52489789956's lost Soul Siphon).
+     */
+    @Test
+    fun GameTestState.`a lost soul in the shadow realm can be attacked while she has the player in combat`() =
+        fightTest { deps ->
+            val boss = emerge(deps)
+            val fight = fight(boss)
+            advanceUntil({ player.isInPvnCombat() }, timeoutTicks = ENGAGE_TICKS) { "she never had the player in combat" }
+            fight.rotation = listOf(WhispererSpecials.Kind.Souls, WhispererSpecials.Kind.Screech, WhispererSpecials.Kind.Seeds)
+            boss.hitpoints = WhispererSpecials.THRESHOLDS[0] + 1
+            boss.queueHit(player, 1, HitType.Melee, 1, deps.npcHit)
+            advanceUntil({ fight.special != null }, timeoutTicks = SPECIAL_ROOM) { "no special at ${boss.hitpoints}" }
+            val run = fight.special as? WhispererSpecials.SoulRun ?: error("not her Soul Siphon: ${fight.special?.kind}")
+            val soul = run.souls.first().shadow
+            player.placeAt(soul.coords.translate(0, -1))
+            advance(ticks = 1)
+            check(BossRealm.inTwinOfSpec(spec(), player.coords)) { "not in the twin: ${player.coords}" }
+            check(player.isInPvnCombat()) { "the player isn't in combat with her any more: the test shows nothing" }
+            player.opNpc2(soul)
+            check(!seenWithin(UNDER_ATTACK, SOUL_HIT_TICKS)) { "'$UNDER_ATTACK' on a soul in her Soul Siphon" }
+            check(soul.hitpoints < soul.baseHitpointsLvl || !soul.isSlotAssigned || run.souls.first().dead || player.interaction != null) {
+                "the player isn't attacking the soul: interaction ${player.interaction}"
+            }
+        }
+
     @Test
     fun GameTestState.`a teleport out of the shadow realm lands where it took them`() =
         fightTest { deps ->
@@ -454,6 +484,10 @@ class WhispererFightTest {
         const val UNDER_WALK_TICKS = 12
         /** Ticks she is watched after a move of hers. */
         const val HOLD_TICKS = 4
+        /** Her first volley lands within this (her attack speed and the walk out, with room). */
+        const val ENGAGE_TICKS = 20
+        const val SOUL_HIT_TICKS = 4
+        const val UNDER_ATTACK = "I'm already under attack."
         /** Obj ids: bones, and their note. */
         const val BONES = 526
         const val CERT_BONES = 527
