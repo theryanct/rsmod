@@ -43,9 +43,11 @@ import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionNpc
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.queue.WorldQueueList
@@ -95,6 +97,7 @@ constructor(
     private val lines: RayCastValidator,
     private val queues: WorldQueueList,
     private val aiInteractions: AiPlayerInteractions,
+    private val players: PlayerList,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -600,10 +603,29 @@ constructor(
             when {
                 heals && effect.effect == "heal_by_damage" -> Unit
                 heals && effect.effect == "hits" -> healingHits(npc, target, attack, effect.params)
+                // `everyone_in_arena`: the same hits for each player in his arena, each rolled and defended on its own
+                // (General Graardor's slam, Kree'arra's tornadoes: "hitting all players in the room").
+                effect.effect == "hits" && effect.params[BossAttackRules.EVERYONE_IN_ARENA] == true ->
+                    for (player in inArena(spec, target)) apply(effect, npc, player, damage = 0, attack)
+                // ... and a `knockback` for each of them (Kree'arra: "Both of these attacks hit all players in the room, and
+                // can knock the player back a tile"): never out of his arena, whatever the walls allow.
+                // Ours: the throw moves them without ending what they were doing. The page ("Kree'arra/Strategies") says only
+                // that it "can knock the player back a tile", nothing of their attack; ranging him from the open is its own
+                // play. The move's telejump clears their interaction, so it is put back.
+                effect.effect == "knockback" && effect.params[BossAttackRules.EVERYONE_IN_ARENA] == true ->
+                    for (player in inArena(spec, target)) {
+                        val kept = player.interaction
+                        knockback(npc, player, effect.params) { spec.contains(it) }
+                        if (kept != null && player.interaction == null) player.interaction = kept
+                    }
                 else -> apply(effect, npc, target, damage = 0, attack)
             }
         }
     }
+
+    /** [target] first, then every other player [spec]'s arena holds (the arena's own rule: [BossSpec.holds]). */
+    private fun inArena(spec: BossSpec, target: Player): List<Player> =
+        listOf(target) + players.filter { it !== target && spec.holds(it) }
 
     /** `heal_by_damage` in an immediate special: he heals by what its hits dealt, each as it lands. */
     private fun healsByHits(special: SpecSpecial): Boolean = special.effects.any { it.effect == "heal_by_damage" }
@@ -821,6 +843,25 @@ constructor(
         }
     }
 
+    /** [runHits] for [spec]'s boss, whose arena `everyone_in_arena` reads, as [runNow] does. Tests only. */
+    public fun runHits(spec: BossSpec, npc: Npc, target: Player, attack: SpecAttack, special: SpecSpecial) {
+        for (effect in special.effects) {
+            if (effect.effect != "hits") continue
+            val players = if (effect.params[BossAttackRules.EVERYONE_IN_ARENA] == true) inArena(spec, target) else listOf(target)
+            for (player in players) hits(npc, player, attack, effect.params)
+        }
+    }
+
+    /**
+     * The whole `immediate` special of [attack] (its hits and the rest, a room-wide knockback included), as [npc]'s fight
+     * runs it when [attack] is his attack ([runNow]). Tests only: [runHits] runs only the hits.
+     */
+    public fun runImmediate(spec: BossSpec, npc: Npc, target: Player, attack: SpecAttack) {
+        val special = spec.specials.single { it.name == attack.special }
+        require(special.immediate) { "boss spec ${spec.key}: special ${special.name} is not immediate" }
+        runNow(spec, attack, special, npc, target)
+    }
+
     /** [npc] can't see [target]: no line of sight from the player's tile to his footprint (another level: hidden). */
     internal fun hidden(npc: Npc, target: Player): Boolean = bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)
 
@@ -830,14 +871,16 @@ constructor(
      * of each hit; public for the tests that count it over many rolls.
      */
     public fun rollsIn(npc: Npc, target: Player, hit: BossAttackRules.Hit): Boolean =
-        !hit.accuracy || if (hit.against != null) accurateAgainst(npc, target, hit.against) else accurate(npc, target, hit.type, hit.againstMagicDefence)
+        !hit.accuracy || if (hit.against != null) accurateAgainst(npc, target, hit.against) else accurate(npc, target, hit.type, hit.againstMagicDefence, hit.againstRangedDefence)
 
-    private fun accurate(npc: Npc, target: Player, type: HitType, againstMagicDefence: Boolean): Boolean =
+    private fun accurate(npc: Npc, target: Player, type: HitType, againstMagicDefence: Boolean, againstRangedDefence: Boolean): Boolean =
         when (type) {
             // Magical ranged (Thermy, Wiki infobox): his ranged attack against the player's magic defence.
             HitType.Ranged ->
                 if (againstMagicDefence) accuracy.rollMagicalRangedAccuracy(npc, target, random) else accuracy.rollRangedAccuracy(npc, target, random)
-            HitType.Magic -> accuracy.rollMagicAccuracy(npc, target, random)
+            // Ranged magic (Kree'arra): his magic attack against the player's ranged defence.
+            HitType.Magic ->
+                if (againstRangedDefence) accuracy.rollRangedMagicAccuracy(npc, target, random) else accuracy.rollMagicAccuracy(npc, target, random)
             else -> error("accuracy of a $type hit")
         }
 
@@ -887,8 +930,9 @@ constructor(
      * `knockback` (Dad's giant swing): the player flies up to `tiles` tiles straight away from him, tile by tile, and
      * stops before the first step that can't be walked (a wall, a closed gate), so he never lands on a blocked tile or
      * behind one. Then he is stunned for `stun_ticks`, also when he didn't move (Wiki: near a wall only the stun).
+     * Another player on the tile is no wall: two may end up on one tile.
      */
-    internal fun knockback(npc: Npc, target: Player, p: Map<String, Any?>) {
+    internal fun knockback(npc: Npc, target: Player, p: Map<String, Any?>, stays: (CoordGrid) -> Boolean = { true }) {
         // `unless_prayer`: protection prayers that stop the throw and the stun (the Ice Troll King: Magic or Missiles).
         val stoppedBy = (p["unless_prayer"] as? List<*>)?.map { it.toString() }.orEmpty()
         if (stoppedBy.any { target.praysAgainst(it) }) return
@@ -898,6 +942,8 @@ constructor(
         var moved = 0
         while (moved < tiles && (dx != 0 || dz != 0)) {
             if (!steps.canTravel(at.level, at.x, at.z, dx, dz)) break
+            // [stays]: the room-wide knockback keeps everyone in the arena (a door or an open edge is no wall).
+            if (!stays(at.translate(dx, dz))) break
             at = at.translate(dx, dz)
             moved++
         }
@@ -1003,6 +1049,7 @@ constructor(
             spec.attacks.filter { a -> spec.specials.firstOrNull { it.name == a.special }?.params?.get("skip_if_inv_full") == true }
                 .map { it.name }.toSet()
         val measures = spec.attacks.any { it.meleeReach != null }
+        val asksTargeted = spec.attacks.any { it.whenTargeted != null }
         val counted = spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }.map { it.name }.toSet()
         val betweens = spec.specials.filter { BossAttackRules.BETWEEN_ATTACKS in it.trigger }.map { it.name }.toSet()
         // `cooldown_first`: the fight opens inside that attack's window (his first special comes after it).
@@ -1029,8 +1076,11 @@ constructor(
             // every tick; the window counts real attacks, see NpcAttackHitEvent).
             if (firstWindow > 0 && cooledFirst.add(npc)) specialCooldown[npc] = firstWindow
             val cooling = (specialCooldown[npc] ?: 0) > 0
+            // `when_targeted`: whether a player in his arena targets him now (read only for a spec that asks).
+            val targeted = if (asksTargeted) targetedBy(spec, npc) else null
             val reachable =
                 spec.attacks.filter {
+                    (it.whenTargeted == null || it.whenTargeted == targeted) &&
                     BossAttackRules.reaches(it, reach, tiles) &&
                         BossAttackRules.suits(it) { style -> target.praysAgainst(style) } &&
                         (it.whenForm == null || it.whenForm == form) &&
@@ -1084,6 +1134,14 @@ constructor(
             }
         }
     }
+
+    /**
+     * Whether a player in [spec]'s arena targets [npc]: their interaction is with him (an attack, a spell, or the
+     * walk up to either). Kree'arra's Strategies: "Kree'arra must be targeted off-tick (when the player is not
+     * attacking) or he will attempt to use Melee."
+     */
+    private fun targetedBy(spec: BossSpec, npc: Npc): Boolean =
+        players.any { p -> (p.interaction as? InteractionNpc)?.target === npc && spec.holds(p) }
 
     /** For `melee_reach`: how far away [target] is, or out of any reach with something in between. */
     private fun clearTiles(npc: Npc, target: Player): Int {

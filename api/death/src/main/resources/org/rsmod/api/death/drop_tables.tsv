@@ -369,24 +369,24 @@ tertiary	21637	1	1	0	1	10000	# wyvern_visage
 
 table	7797	# Ancient Zygomite
 always	2970	1	1	0	# mortmyremushroom
-main	1359	1	1	0	3	136	# rune_axe
-main	557	100	100	0	9	68	# earthrune
-main	563	15	15	0	3	68	# lawrune
-main	564	15	15	0	3	68	# cosmicrune
-main	561	15	15	0	3	68	# naturerune
-main	213	1	1	0	15	544	2	# unidentified_kwuarm
-main	219	1	1	0	3	68	# unidentified_torstol
-main	217	1	1	0	3	136	2	# unidentified_dwarf_weed
-main	215	1	1	0	3	136	2	# unidentified_cadantine
-main	2485	1	1	0	9	544	2	# unidentified_lantadyme
-sharedref	treeherbseed	1	136
-main	5282	1	1	0	5	68	# mushroom_seed
-main	21545	1	1	0	9	68	# fossil_pyrophosphite
-main	21543	1	1	0	9	68	# fossil_calcite
-main	6034	2	2	1	8	85	# bucket_supercompost
-main	2970	5	5	1	5	68	# mortmyremushroom
-main	21622	2	2	0	2	85	# fossil_volcanic_ash
-sharedref	gem	3	68
+main	1359	1	1	0	3	118	# rune_axe
+main	557	100	100	0	9	59	# earthrune
+main	563	15	15	0	3	59	# lawrune
+main	564	15	15	0	3	59	# cosmicrune
+main	561	15	15	0	3	59	# naturerune
+main	213	1	1	0	15	472	2	# unidentified_kwuarm
+main	219	1	1	0	3	59	# unidentified_torstol
+main	217	1	1	0	3	118	2	# unidentified_dwarf_weed
+main	215	1	1	0	3	118	2	# unidentified_cadantine
+main	2485	1	1	0	9	472	2	# unidentified_lantadyme
+sharedref	treeherbseed	1	118
+main	5282	1	1	0	5	59	# mushroom_seed
+main	21545	1	1	0	9	59	# fossil_pyrophosphite
+with	21543	1	1	0	# fossil_calcite
+main	6034	2	2	1	32	295	# bucket_supercompost
+main	2970	5	5	1	5	59	# mortmyremushroom
+main	21622	2	2	0	8	295	# fossil_volcanic_ash
+sharedref	gem	3	59
 
 table	5563	# Angry barbarian spirit
 main	1191	1	1	0	1	16	# iron_kiteshield
@@ -1829,34 +1829,35 @@ tertiary	5940	1	1	0	10	128	# weapon_poison++
 tertiary	11941	1	1	0	1	3	# looting_bag
 
 table	6619	# Chaos Fanatic
-# Hand-added 2026-12-07 (world, Chaos Fanatic boss) from the Wiki table. The Wiki's slots sum to 133/128 (the Zamorak monk top and bottom are one 4/128 drop listed twice): the pair is one slot split 2+2, and the remaining 129 slots are scaled to 1 as the generator does for over-full tables.
+# Hand-added 2026-12-07 (world, Chaos Fanatic boss) from the Wiki table; since 12-28 every slot is the page's n/128 and they add up to exactly 128/128: the Zamorak monk top and bottom, "dropped together", one 4/128 slot (a main and a with line); the 6 uncut emeralds "dropped alongside 4 uncut sapphires", one 5/128 slot; {{RareDropTable|4/128|4/128}}, the rare drop table 4/128 and the gem drop table 4/128.
 always	526	1	1	0	# bones
+main	1391	5	5	1	5	128	# battlestaff
+main	3387	1	1	0	5	128	# splitbark_body
+main	3389	1	1	0	5	128	# splitbark_legs
+main	1035	1	1	0	4	128	# zamrobetop
+with	1033	1	1	0	# zamrobebottom
+main	4675	1	1	0	1	128	# staff_of_zaros
+main	554	250	250	0	4	128	# firerune
+main	4697	30	30	0	4	128	# smokerune
+main	562	175	175	0	4	128	# chaosrune
+main	565	50	50	0	4	128	# bloodrune
+main	7946	3	3	0	8	128	# monkfish
+main	385	1	1	0	8	128	# shark
+main	2434	1	1	0	8	128	# 4doseprayerrestore
+main	2297	8	8	1	4	128	# anchovie_pizza
+main	995	499	3998	0	18	128	# coins
+main	2485	4	4	1	8	128	# unidentified_lantadyme
+main	2570	1	1	0	7	128	# ring_of_life
+main	1452	1	1	0	6	128	# chaos_talisman
+main	245	10	10	1	6	128	# wine_of_zamorak
+main	1621	6	6	1	5	128	# uncut_emerald
+with	1623	4	4	1	# uncut_sapphire
+main	993	1	1	0	4	128	# sinister_key
+main	7936	250	250	1	2	128	# blankrune_high
+sharedref	rdt	4	128
+sharedref	gem	4	128
 tertiary	11928	1	1	0	1	256	# odium_shard1
 tertiary	11931	1	1	0	1	256	# malediction_shard1
-main	1391	5	5	1	5	129	# battlestaff
-main	3387	1	1	0	5	129	# splitbark_body
-main	3389	1	1	0	5	129	# splitbark_legs
-main	1035	1	1	0	2	129	# zamrobetop
-main	1033	1	1	0	2	129	# zamrobebottom
-main	4675	1	1	0	1	129	# staff_of_zaros
-main	554	250	250	0	4	129	# firerune
-main	4697	30	30	0	4	129	# smokerune
-main	562	175	175	0	4	129	# chaosrune
-main	565	50	50	0	4	129	# bloodrune
-main	7946	3	3	0	8	129	# monkfish
-main	385	1	1	0	8	129	# shark
-main	2434	1	1	0	8	129	# 4doseprayerrestore
-main	2297	8	8	1	4	129	# anchovie_pizza
-main	995	499	3998	0	18	129	# coins
-main	2485	4	4	1	8	129	# unidentified_lantadyme
-main	2570	1	1	0	7	129	# ring_of_life
-main	1452	1	1	0	6	129	# chaos_talisman
-main	245	10	10	1	6	129	# wine_of_zamorak
-main	1621	6	6	1	5	129	# uncut_emerald
-main	1623	4	4	1	5	129	# uncut_sapphire
-main	993	1	1	0	4	129	# sinister_key
-main	7936	250	250	1	2	129	# blankrune_high
-sharedref	rdt	4	129
 tertiary	11941	1	1	0	1	3	# looting_bag
 
 table	10689	# Chaos Golem
@@ -3861,7 +3862,6 @@ main	995	1300	1400	0	62	127	# coins
 main	207	1	1	1	8	127	# unidentified_ranarr
 main	231	5	5	1	7	127	# snape_grass
 main	237	6	6	1	8	127	# unicorn_horn
-tertiary	26364	1	1	0	1	20	# nex_frozen_key_saradomin
 
 table	3010,3011,3254,3269,3270,3272,3273,3274,5418,11911,11912,11913,11914,11915,11916,11917,11922,11923,11924,11937,11938,11939,11942,11943,11944,11945,11947	# Guard
 always	526	1	1	0	# bones
@@ -7969,7 +7969,6 @@ main	995	1300	1400	0	62	127	# coins
 main	207	1	1	1	8	127	# unidentified_ranarr
 main	231	5	5	1	7	127	# snape_grass
 main	237	6	6	1	8	127	# unicorn_horn
-tertiary	26364	1	1	0	1	20	# nex_frozen_key_saradomin
 
 table	274,275	# Steel dragon / Standard
 always	536	1	1	0	# dragon_bones
@@ -10677,9 +10676,10 @@ main	28276	1	1	0	375000	1000000	# chromium_ingot (9/24)
 main	28321	1	1	0	125000	1000000	# soulreaper_axe_eye (3/24)
 
 shared	dukesupply
-main	2301	3	4	0	333334	1000000	# pineapple_pizza (1/3; the Wiki drops all three together)
-main	139	1	1	0	333333	1000000	# 3doseprayerrestore (1/3; the Wiki drops all three together)
-main	12699	1	1	0	333333	1000000	# 2dose2combat (1/3; the Wiki drops all three together)
+# Wiki ===Supplies===: "These supplies are all dropped together." One supply roll gives all three (rsmod-backlog#1617).
+main	2301	3	4	0	1	1	# pineapple_pizza
+with	139	1	1	0	# 3doseprayerrestore
+with	12699	1	1	0	# 2dose2combat
 
 shared	dukestandard
 main	1103	11	11	1	12821	1000000	# bronze_chainbody (Wiki 1/100, of 78)
@@ -10735,9 +10735,10 @@ main	28276	1	1	0	375000	1000000	# chromium_ingot (9/24)
 main	28325	1	1	0	125000	1000000	# soulreaper_axe_lure (3/24)
 
 shared	leviathansupply
-main	139	1	1	0	333334	1000000	# 3doseprayerrestore (1/3; the Wiki drops all three together)
-main	171	1	1	0	333333	1000000	# 2doserangerspotion (1/3; the Wiki drops all three together)
-main	397	3	4	0	333333	1000000	# seaturtle (1/3; the Wiki drops all three together)
+# Wiki ===Supplies===: "These supplies are all dropped together." One supply roll gives all three (rsmod-backlog#1617).
+main	139	1	1	0	1	1	# 3doseprayerrestore
+with	171	1	1	0	# 2doserangerspotion
+with	397	3	4	0	# seaturtle
 
 shared	leviathanstandard
 main	440	57	85	1	12987	1000000	# iron_ore (Wiki 1/100, of 77)
@@ -11163,3 +11164,375 @@ main	30900	70	70	0	2295	127488	# shark_lure
 main	391	35	35	1	765	63744	# mantaray
 sharedref	rdt	2550	63744
 tertiary	12936	1	1	0	1	3000	# jar_of_swamp
+
+# Hand-added 2026-12-28 (world, the four God Wars generals): the God Wars Dungeon-variant rare drop tables, row by row
+# from the Wiki page "God Wars Dungeon-variant rare drop table" (each 128/128). The drop tool doesn't read {{GWDRDT}}
+# yet (rsmod-backlog#1627). Each general reaches gwdrdt at 8/127 and gwdgem at 2/127 (Mod Ash, cited on the page: "2/127
+# to go to gems OR 8/127 to go to RDT, from where 20/128 goes to gems"); a ring of wealth doesn't change them.
+# Frozen key pieces are left out of every general and guard: the pages drop them "only during The Frozen Door
+# miniquest", which isn't built here.
+shared	gwdrdt
+main	987	1	1	0	21	128	# keyhalf2 (Loop half of key)
+main	985	1	1	0	20	128	# keyhalf1 (Tooth half of key)
+main	995	19500	20000	0	20	128	# coins
+sharedref	gwdgem	20	128	# the GWD gem drop table
+main	561	62	67	0	3	128	# naturerune
+main	563	40	45	0	2	128	# lawrune
+main	560	40	45	0	2	128	# deathrune
+main	886	145	150	0	2	128	# steel_arrow
+main	892	38	43	0	2	128	# rune_arrow
+main	829	15	20	0	2	128	# adamant_javelin
+main	1319	1	1	0	3	128	# rune_2h_sword
+main	1373	1	1	0	3	128	# rune_battleaxe
+main	1185	1	1	0	2	128	# rune_sq_shield
+main	1201	1	1	0	1	128	# rune_kiteshield
+main	1149	1	1	0	1	128	# dragon_med_helm
+main	1289	1	1	0	5	128	# rune_sword (Rune shortsword)
+main	1615	1	1	0	2	128	# dragonstone
+main	442	100	100	1	2	128	# silver_ore
+sharedref	gwdmegarare	15	128	# the GWD mega-rare drop table
+
+shared	gwdgem
+main	995	19500	20000	0	63	128	# coins
+main	1623	1	1	0	32	128	# uncut_sapphire
+main	1621	1	1	0	16	128	# uncut_emerald
+main	1619	1	1	0	8	128	# uncut_ruby
+main	1452	1	1	0	3	128	# chaos_talisman
+main	1617	1	1	0	2	128	# uncut_diamond
+main	830	5	5	0	1	128	# rune_javelin
+main	987	1	1	0	1	128	# keyhalf2 (Loop half of key)
+main	985	1	1	0	1	128	# keyhalf1 (Tooth half of key)
+sharedref	gwdmegarare	1	128	# the GWD mega-rare drop table
+
+shared	gwdmegarare
+main	995	19500	20000	0	113	128	# coins
+main	1247	1	1	0	8	128	# rune_spear
+main	2366	1	1	0	4	128	# dragonshield_a (Shield left half)
+main	1249	1	1	0	3	128	# dragon_spear
+
+# Bosses (God Wars, General Graardor and his sergeants): the same tool on their four cached Wiki pages (2026-12-06/08);
+# pages.json and the command in game-work/drops-gwd-graardor-20261228/RECIPE.md.
+
+table	2215	# General Graardor
+always	532	1	1	0	# big_bones
+main	11832	1	1	0	1	381	# bandos_chestplate
+main	11834	1	1	0	1	381	# bandos_skirt
+main	11836	1	1	0	1	381	# bandos_boots
+main	11812	1	1	0	1	508	# godwars_godsword_hilt_bandos
+main	11818	1	1	0	1	762	# godwars_godsword_blade1
+main	11820	1	1	0	1	762	# godwars_godsword_blade2
+main	11822	1	1	0	1	762	# godwars_godsword_blade3
+main	1303	1	1	0	8	127	# rune_longsword
+main	1319	1	1	0	8	127	# rune_2h_sword
+main	1127	1	1	0	8	127	# rune_platebody
+main	1275	1	1	0	6	127	# rune_pickaxe
+main	995	19500	20000	0	28	127	# coins (the page's 31.7/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
+main	3051	3	3	1	8	127	# unidentified_snapdragon
+main	5300	1	1	0	8	127	# snapdragon_seed
+main	3024	3	3	0	8	127	# 4dose2restore
+main	449	15	20	1	8	127	# adamantite_ore
+main	453	115	120	1	8	127	# coal
+main	1513	15	20	1	8	127	# magic_logs
+main	561	65	70	0	8	127	# naturerune
+main	995	20100	20600	0	5	508	# coins
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	2216	# Sergeant Strongstack
+always	526	1	1	0	# bones
+main	11832	1	1	0	1	16256	# bandos_chestplate
+main	11834	1	1	0	1	16256	# bandos_skirt
+main	11836	1	1	0	1	16256	# bandos_boots
+main	995	1400	1500	0	125	16256	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1400	1500	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	561	15	20	0	8	127	# naturerune
+main	564	25	30	0	8	127	# cosmicrune
+main	385	2	2	0	8	127	# shark
+main	7054	3	3	0	8	127	# potato_chilli+carne
+main	995	1400	1500	0	66	127	# coins
+main	225	5	5	1	8	127	# limpwurt_root
+main	9741	1	1	0	2	127	# 3dosecombat
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	1971	1	1	0	1	6	# kebab
+tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
+
+table	2217	# Sergeant Steelwill
+always	526	1	1	0	# bones
+main	11832	1	1	0	1	16256	# bandos_chestplate
+main	11834	1	1	0	1	16256	# bandos_skirt
+main	11836	1	1	0	1	16256	# bandos_boots
+main	995	1400	1500	0	125	16256	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1400	1500	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	561	15	20	0	8	127	# naturerune
+main	564	25	30	0	8	127	# cosmicrune
+main	385	2	2	0	8	127	# shark
+main	7054	3	3	0	8	127	# potato_chilli+carne
+main	995	1400	1500	0	66	127	# coins
+main	225	5	5	1	8	127	# limpwurt_root
+main	9741	1	1	0	2	127	# 3dosecombat
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	1917	1	1	0	1	6	# beer
+tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
+
+table	2218	# Sergeant Grimspike
+always	526	1	1	0	# bones
+main	11832	1	1	0	1	16256	# bandos_chestplate
+main	11834	1	1	0	1	16256	# bandos_skirt
+main	11836	1	1	0	1	16256	# bandos_boots
+main	995	1400	1500	0	125	16256	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1400	1500	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	561	15	20	0	8	127	# naturerune
+main	564	25	30	0	8	127	# cosmicrune
+main	385	2	2	0	8	127	# shark
+main	7054	3	3	0	8	127	# potato_chilli+carne
+main	995	1400	1500	0	66	127	# coins
+main	225	5	5	1	8	127	# limpwurt_root
+main	9741	1	1	0	2	127	# 3dosecombat
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	1025	1	1	0	1	6	# eye_patch
+tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
+
+# Bosses (God Wars, K'ril Tsutsaroth and his bodyguards): the same tool on their four cached Wiki pages (2026-12-06/08);
+# pages.json and the command in game-work/drops-gwd-kril-20261228/RECIPE.md.
+
+table	3129	# K'ril Tsutsaroth
+always	25778	1	1	0	# infernal_ashes
+main	11787	1	1	0	1	127	# steam_battlestaff
+main	11824	1	1	0	1	127	# zamorak_spear
+main	11791	1	1	0	1	508	# sotd
+main	11816	1	1	0	1	508	# godwars_godsword_hilt_zamorak
+main	11818	1	1	0	1	762	# godwars_godsword_blade1
+main	11820	1	1	0	1	762	# godwars_godsword_blade2
+main	11822	1	1	0	1	762	# godwars_godsword_blade3
+main	5626	295	300	0	8	127	# adamant_arrow_p++
+main	1333	1	1	0	8	127	# rune_scimitar
+main	1123	1	1	0	8	127	# adamant_platebody
+main	1079	1	1	0	7	127	# rune_platelegs
+main	5698	1	1	0	2	127	# dragon_dagger_p++
+main	145	3	3	0	8	127	# 3dose2attack
+with	157	3	3	0	# 3dose2strength
+main	3026	3	3	0	8	127	# 3dose2restore
+with	189	3	3	0	# 3dosepotionofzamorak
+main	995	19500	20000	0	33	127	# coins (the page's 36.7/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
+main	2485	10	10	1	8	127	# unidentified_lantadyme
+main	5302	3	3	0	8	127	# lantadyme_seed
+main	560	120	125	0	8	127	# deathrune
+main	565	80	85	0	8	127	# bloodrune
+
+table	3130	# Tstanon Karlak
+always	25772	1	1	0	# malicious_ashes
+main	11824	1	1	0	3	16129	# zamorak_spear
+main	995	1300	1400	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	560	5	10	0	8	127	# deathrune
+main	565	5	10	0	8	127	# bloodrune
+main	995	1300	1400	0	66	127	# coins
+main	385	3	3	0	8	127	# shark
+main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
+main	245	5	10	1	8	127	# wine_of_zamorak
+main	145	1	1	0	2	127	# 3dose2attack
+main	157	1	1	0	2	127	# 3dose2strength
+
+table	3131	# Zakl'n Gritch
+always	25772	1	1	0	# malicious_ashes
+main	11824	1	1	0	3	16129	# zamorak_spear
+main	995	1300	1400	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	560	5	10	0	8	127	# deathrune
+main	565	5	10	0	8	127	# bloodrune
+main	995	1300	1400	0	66	127	# coins
+main	385	3	3	0	8	127	# shark
+main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
+main	245	5	10	1	8	127	# wine_of_zamorak
+main	145	1	1	0	2	127	# 3dose2attack
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	6805	1	1	0	1	5000	# champions_challenge_lesserdemon
+
+table	3132	# Balfrug Kreeyath
+always	25772	1	1	0	# malicious_ashes
+main	11824	1	1	0	3	16129	# zamorak_spear
+main	995	1300	1400	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	560	5	10	0	8	127	# deathrune
+main	565	5	10	0	8	127	# bloodrune
+main	995	1300	1400	0	66	127	# coins
+main	385	3	3	0	8	127	# shark
+main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
+main	245	5	10	1	8	127	# wine_of_zamorak
+main	145	1	1	0	2	127	# 3dose2attack
+main	157	1	1	0	2	127	# 3dose2strength
+
+# Bosses (God Wars, Commander Zilyana and Bree): the same tool on their cached Wiki pages (2026-12-08); Starlight
+# and Growler's tables above are already what it gives. pages.json and the command in
+# game-work/drops-gwd-zilyana-20261228/RECIPE.md.
+
+table	2205	# Commander Zilyana
+always	526	1	1	0	# bones
+main	11838	1	1	0	1	127	# saradomin_sword
+main	13256	1	1	0	1	254	# saradomin_light
+main	11785	1	1	0	1	508	# acb
+main	11814	1	1	0	1	508	# godwars_godsword_hilt_saradomin
+main	11818	1	1	0	1	762	# godwars_godsword_blade1
+main	11820	1	1	0	1	762	# godwars_godsword_blade2
+main	11822	1	1	0	1	762	# godwars_godsword_blade3
+main	1123	1	1	0	8	127	# adamant_platebody
+main	811	35	40	0	8	127	# rune_dart
+main	1201	1	1	0	8	127	# rune_kiteshield
+main	1093	1	1	0	8	127	# rune_plateskirt
+main	2434	3	3	0	8	127	# 4doseprayerrestore
+main	6687	3	3	0	6	127	# 3dosepotionofsaradomin
+with	3024	3	3	0	# 4dose2restore
+main	163	3	3	0	8	127	# 3dose2defense
+with	3042	3	3	0	# 3dose1magic
+main	995	19500	20000	0	55	254	# coins (the page's 31.2/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
+main	1601	6	6	1	8	127	# diamond
+main	563	95	100	0	8	127	# lawrune
+main	207	5	5	1	8	127	# unidentified_ranarr
+main	5295	2	2	0	8	127	# ranarr_seed
+main	5316	1	1	0	1	127	# magic_tree_seed
+
+table	2208	# Bree
+always	526	1	1	0	# bones
+main	11838	1	1	0	3	16129	# saradomin_sword
+main	995	1400	1500	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	8	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	563	5	10	0	8	127	# lawrune
+main	7946	3	3	0	8	127	# monkfish
+main	7218	1	1	0	8	127	# summer_pie
+main	995	1300	1400	0	62	127	# coins
+main	207	1	1	1	8	127	# unidentified_ranarr
+main	231	5	5	1	7	127	# snape_grass
+main	237	6	6	1	8	127	# unicorn_horn
+
+# Bosses (God Wars, Kree'arra and his bodyguards): the same tool on their four cached Wiki pages (2026-12-06/08);
+# pages.json and the command in game-work/drops-gwd-kree-20261228/RECIPE.md.
+
+table	3162	# Kree'arra
+always	532	1	1	0	# big_bones
+always	314	1	16	0	# feather
+main	11826	1	1	0	1	381	# armadyl_helmet
+main	11828	1	1	0	1	381	# armadyl_chestplate
+main	11830	1	1	0	1	381	# armadyl_skirt
+main	11810	1	1	0	1	508	# godwars_godsword_hilt_armadyl
+main	11818	1	1	0	1	762	# godwars_godsword_blade1
+main	11820	1	1	0	1	762	# godwars_godsword_blade2
+main	11822	1	1	0	1	762	# godwars_godsword_blade3
+main	2503	1	1	0	8	127	# black_dragonhide_body
+main	9185	1	1	0	8	127	# xbows_crossbow_runite
+main	558	586	601	0	8	127	# mindrune
+main	892	100	105	0	8	127	# rune_arrow
+main	9144	20	25	0	8	127	# xbows_crossbow_bolts_runite
+main	9244	5	10	0	8	127	# xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted
+main	995	19500	20000	0	40	127	# coins (the page's 43.7/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
+main	169	3	3	0	8	127	# 3doserangerspotion
+with	163	3	3	0	# 3dose2defense
+main	217	8	13	1	8	127	# unidentified_dwarf_weed
+main	5303	2	2	0	8	127	# dwarf_weed_seed
+main	995	20500	21000	0	5	508	# coins
+main	989	1	1	0	1	127	# crystal_key
+main	5315	1	1	0	1	127	# yew_seed
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	3163	# Wingman Skree
+always	526	1	1	0	# bones
+always	314	1	11	0	# feather
+main	11826	1	1	0	1	16129	# armadyl_helmet
+main	11828	1	1	0	1	16129	# armadyl_chestplate
+main	11830	1	1	0	1	16129	# armadyl_skirt
+main	995	1000	1100	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1000	1100	0	3	508	# coins
+main	886	91	101	0	7	127	# steel_arrow
+main	808	91	101	0	8	127	# steel_dart
+main	4697	10	15	0	8	127	# smokerune
+main	391	2	2	0	8	127	# mantaray
+main	7058	3	3	0	8	127	# potato_mushroom+onion
+main	995	1000	1100	0	70	127	# coins
+main	6693	2	2	1	8	127	# crushed_bird_nest
+main	213	1	1	1	8	127	# unidentified_kwuarm
+
+table	3164	# Flockleader Geerin
+always	526	1	1	0	# bones
+always	314	1	11	0	# feather
+main	11826	1	1	0	1	16129	# armadyl_helmet
+main	11828	1	1	0	1	16129	# armadyl_chestplate
+main	11830	1	1	0	1	16129	# armadyl_skirt
+main	995	1000	1100	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1000	1100	0	3	508	# coins
+main	886	91	101	0	7	127	# steel_arrow
+main	808	91	101	0	8	127	# steel_dart
+main	4697	10	15	0	8	127	# smokerune
+main	391	2	2	0	8	127	# mantaray
+main	7058	3	3	0	8	127	# potato_mushroom+onion
+main	995	1000	1100	0	70	127	# coins
+main	6693	2	2	1	8	127	# crushed_bird_nest
+main	213	1	1	1	8	127	# unidentified_kwuarm
+
+table	3165	# Flight Kilisa
+always	526	1	1	0	# bones
+always	314	1	11	0	# feather
+main	11826	1	1	0	1	16129	# armadyl_helmet
+main	11828	1	1	0	1	16129	# armadyl_chestplate
+main	11830	1	1	0	1	16129	# armadyl_skirt
+main	995	1000	1100	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1000	1100	0	3	508	# coins
+main	886	91	101	0	7	127	# steel_arrow
+main	808	91	101	0	8	127	# steel_dart
+main	4697	10	15	0	8	127	# smokerune
+main	391	2	2	0	8	127	# mantaray
+main	7058	3	3	0	8	127	# potato_mushroom+onion
+main	995	1000	1100	0	70	127	# coins
+main	6693	2	2	1	8	127	# crushed_bird_nest
+main	213	1	1	1	8	127	# unidentified_kwuarm

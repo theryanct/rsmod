@@ -214,6 +214,12 @@ public data class SpecAttack(
     val whenPrayer: String? = null,
     /** The same names: never used against a player who prays against that. */
     val unlessPrayer: String? = null,
+    /**
+     * `when_targeted`: true = only while a player in his arena targets him (attacks him, or walks up to), false =
+     * only while none does (Kree'arra: "Should Kree'arra not be targeted, he will go up to his target and swipe his
+     * talons at them"); null = either way.
+     */
+    val whenTargeted: Boolean? = null,
     /** A melee attack that also hits from this many tiles away, diagonals included; null = next to the player only. */
     val meleeReach: Int? = null,
     /** `prayer_blocks` (see SCHEMA.md): the share the protection prayer takes away; null = all of it. */
@@ -276,6 +282,8 @@ public data class SpecArena(
     val refuse: Map<String, Any?> = emptyMap(),
     /** `[[arena.ways]]`: more two-way loc ops in and out besides a `via_entry` entry (see SCHEMA.md). */
     val ways: List<SpecWay> = emptyList(),
+    /** `guards`: npc names that stand in the arena with him and reset with him (see SCHEMA.md). */
+    val guards: List<String> = emptyList(),
 )
 
 /** One `[[arena.ways]]` row: [op] on [target] lands inside on [land], and from inside out on [out]. */
@@ -336,6 +344,10 @@ public object BossSpecFiles {
             "vorkath",
             "zulrah",
             "galvek",
+            "general_graardor",
+            "kril_tsutsaroth",
+            "commander_zilyana",
+            "kreearra",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -576,6 +588,8 @@ public object BossSpecLoader {
                             it["impact_height"]?.let { v -> (v as? Number)?.toInt() ?: throw BossSpecException("attack ${it["name"]}: impact_height is a number: $v") },
                         whenPrayer = it["when_prayer"] as? String,
                         unlessPrayer = it["unless_prayer"] as? String,
+                        whenTargeted =
+                            it["when_targeted"]?.let { v -> v as? Boolean ?: throw BossSpecException("attack ${it["name"]}: when_targeted is true or false: $v") },
                         meleeReach = (it["melee_reach"] as? Number)?.toInt(),
                         prayerBlocks = (it["prayer_blocks"] as? Number)?.toInt(),
                     )
@@ -621,6 +635,7 @@ public object BossSpecLoader {
                     travel = arena.tables("travel"),
                     refuse = arena.table("refuse"),
                     ways = ways(arena),
+                    guards = arena.strList("guards"),
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
@@ -702,6 +717,19 @@ public object BossSpecLoader {
         if (arenaHeal.isNotEmpty()) {
             for (k in listOf("target", "op", "message", "too_soon", "in_combat")) if (k !in arenaHeal) errors += "arena.heal needs $k"
             if (((arenaHeal["cooldown_ticks"] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.heal needs cooldown_ticks above 0"
+        }
+        // `guards`: npc names, each once and none of his own; a world boss's, in a box (BossArena resets them with him).
+        val guards = data.table("arena")["guards"]
+        if (guards != null) {
+            val names = (guards as? List<*>)?.map { it as? String }
+            val own = setOf(data.table("npc")["main"]) + (data.table("npc")["variants"] as? List<*>).orEmpty()
+            when {
+                names == null || names.isEmpty() || null in names -> errors += "arena.guards is a list of npc names"
+                names.toSet().size != names.size -> errors += "arena.guards names an npc twice"
+                names.any { it in own } -> errors += "arena.guards names the boss himself"
+            }
+            if ("area" !in data.table("arena")) errors += "arena.guards needs the arena's area"
+            if (data.table("arena")["spawn_mode"] == "on_entry") errors += "arena.guards: an on_entry boss's arena spawns only him"
         }
         // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
         val entry = data.table("arena").table("entry")
