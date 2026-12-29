@@ -71,11 +71,14 @@ constructor(
         BossSanity.install(sanities, ::varbitSet)
         for (realm in realms) bindItem(realm)
         // Nobody starts in a twin: a login there (after a logout or a restart that left them in it) is the same tile in
-        // the real arena (the twin counts as the arena, so the arena's own login check holds either way).
+        // the real arena (the twin counts as the arena, so the arena's own login check holds either way). Beside it too:
+        // a logout or crash in the tick they walked out of it, before the walk-out's move (review 2cc53051a, 4).
         if (realms.isNotEmpty()) {
             onPlayerLogin {
                 for (realm in realms) {
-                    if (BossRealm.inTwin(realm, player.coords)) player.coords = player.coords.translate(-realm.dx, -realm.dz)
+                    if (BossRealm.inTwin(realm, player.coords) || BossRealm.besideTwin(realm.spec, player.coords)) {
+                        player.coords = player.coords.translate(-realm.dx, -realm.dz)
+                    }
                 }
             }
         }

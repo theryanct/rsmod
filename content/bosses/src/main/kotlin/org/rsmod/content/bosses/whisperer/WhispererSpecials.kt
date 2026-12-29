@@ -354,6 +354,8 @@ public class WhispererSpecials internal constructor(
      */
     fun bindStep(npc: Npc, bind: Bind, specialsDone: Int, now: Int): Boolean {
         val target = bind.target
+        // Its target dead or out of her arena: the bind is over, she doesn't walk after them (review 2cc53051a, 3).
+        if (!inside(target)) return endBind(target)
         if (!bind.landed && now >= bind.landsAt) {
             bind.landed = true
             if (inside(target) && target.freeze(BIND_TICKS, immunityTicks = 0)) target.mes(BIND_LINE)

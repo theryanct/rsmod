@@ -292,10 +292,11 @@ class WhispererFightTest {
             player.teleport(AWAY)
             advance(ticks = DEATH_TICKS)
             check(!boss.isSlotAssigned) { "she is still there" }
-            val real = arenaObjs(deps, 0)
-            println("WHISP LOOT AWAY died at $diedAt; real ${real.map { "${it.type}@${it.coords}" }}")
+            // Her killer can't reach her tile from where they are: NpcDeath drops under the killer (NpcDeath.kt:65).
+            val loot = (-1..1).flatMap { dx -> (-1..1).flatMap { dz -> deps.objRepo.findAll(AWAY.translate(dx, dz)).toList() } }
+            println("WHISP LOOT AWAY died at $diedAt; at the killer ${loot.map { "${it.type}@${it.coords}" }}")
             // Her table (api/death drop_tables.tsv, 12204): never only bones.
-            check(real.any { it.type != BONES && it.type != CERT_BONES }) { "nothing of her own table: ${real.map { it.type }}" }
+            check(loot.any { it.type != BONES && it.type != CERT_BONES }) { "nothing of her own table under the killer: ${loot.map { it.type }}" }
             advance(ticks = WhispererScript.RESPAWN_TICKS + 1)
             check(figureOf(deps) != null) { "the figure didn't come back after her death" }
         }
