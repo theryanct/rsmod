@@ -463,8 +463,10 @@ tools/quest-check/stage_invisible_baseline.tsv""".split()
 DUKE_PRESENT = [p for p in DUKE if not p.endswith("DukeSucellusShutTest.kt")]  # --diff-filter=d: the deleted one is gone
 WALK = r.strict_walk_pats()[0]  # every StrictWalk class of this repo, written out ('*Name' each)
 FIGHT = ["*" + n for n in __import__("affected_tests").spawn_fight_classes()]  # every spawn-fight class of this repo
+# 12-29: his strict piece coldwar is a quest the strict run plays (resolve_strict checks each piece)
+DUKE_PLAYS = PLAYS + ["org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest"]
 DUKE_CTX = dict(by_hand=True, trusted=None, branches=["item/duke-sucellus"], changed=DUKE, present=DUKE_PRESENT,
-                mode="full", lines=[])
+                mode="full", lines=[], playthroughs=DUKE_PLAYS)
 x = d(**DUKE_CTX)
 DUKE_TASKS = ":content:bosses:integration :content:generic:generic-locs:integration :content:other:pets:integration" \
              " :content:quests:integration"
@@ -708,12 +710,12 @@ rc, out = go_hand(g, dry=True)
 want("S3: --dry-run never reads the ticket-checks runs (says what it would dispatch, sends nothing)",
      rc == 0 and g.sent == [] and any("would dispatch " + r.TICKET in x for x in out))
 g = Fake(statuses=[], branches=("item/duke-sucellus",))
-rc, out = go_hand(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
+rc, out = go_hand(g, facts=(DUKE, "full", [], QUESTS, DUKE_PLAYS, DUKE_PRESENT))
 want("start by hand on Duke's mode=full R: the say line first, then focused, strict, ticket-checks on its branch",
      rc == 0 and out[0] == r.FULL_SAY and [s[0] for s in g.sent] == [r.FOCUSED, r.STRICT, r.TICKET]
      and g.sent[0][2] == {"module": DUKE_TASKS, "tests": ",".join(DUKE_PATS)} and g.sent[1][2] == {"filter": "coldwar"})
 g = Fake()
-rc, out = go(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
+rc, out = go(g, facts=(DUKE, "full", [], QUESTS, DUKE_PLAYS, DUKE_PRESENT))
 want("must fail: start NOT by hand on mode=full stays red, nothing dispatched", rc == 1 and g.sent == [])
 
 
@@ -1046,6 +1048,49 @@ with tempfile.TemporaryDirectory() as tmp:
     want("root: a checkout with no test folder -> the starred StrictWalk fallback, no spawn-fight class",
          r.strict_walk_pats(tmp) == ([r.STRICT_WALK_PAT], False)
          and __import__("affected_tests").spawn_fight_classes(tmp) == [])
+
+# 12-29 (manager; #1696): a strict piece that reaches no playthrough the strict run plays. r69's godwars piece made the
+# void red strict 52447650398; Cabin Fever, Lunar Diplomacy and Roving Elves have only playthrough/spec/ classes, which
+# base_checks refuses, and the whole round with them.
+PT = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
+SPEC_PLAY = "org.rsmod.content.quests.playthrough.spec.CabinFeverSpecPlaythroughTest"
+B_PLAYS = PLAYS + ["org.rsmod.content.quests.playthrough.DeathToTheDorgeshuunPlaythroughTest", SPEC_PLAY]
+B_CTX = dict(DUKE_CTX, playthroughs=B_PLAYS, strict_importers={"dttd": ["DeathToTheDorgeshuunPlaythroughTest"]},
+             strict_rows=["DeathToTheDorgeshuun", "ColdWar", "LegendsQuest"])
+GW = [PT + "godwars/GodWars.kt"]
+x = d(**dict(B_CTX, changed=GW, present=GW))
+want("B: by hand, a piece with no strict quest (godwars) is left out with the note, then the standard strict",
+     x["action"] == "dispatch" and x["strict"] == r.STANDARD_STRICT
+     and r.LEFT_OUT_SAY.format(p="godwars") in x["say"]
+     and any("every strict piece was left out" in w for w in x["why"]))
+x = d(**dict(B_CTX, changed=GW + [PT + "q3/Q3.kt"], present=GW + [PT + "q3/Q3.kt"]))
+want("B: godwars left out beside a real piece: strict is q3 alone, the note said",
+     x["strict"] == "q3" and r.LEFT_OUT_SAY.format(p="godwars") in x["say"])
+x = d(**dict(B_CTX, changed=[PT + "dttd/Dttd.kt"], present=[PT + "dttd/Dttd.kt"]))
+want("B: a package that names its quest otherwise (dttd) plays the importing playthrough, never left out",
+     x["strict"] == "DeathToTheDorgeshuunPlaythroughTest"
+     and not any(s.startswith("ROUND-START note") for s in x.get("say", []))
+     and any("instead (they import its package)" in w for w in x["why"]))
+x = d(**dict(B_CTX, changed=[PT + "legendsquest/Legends.kt"], present=[PT + "legendsquest/Legends.kt"]))
+want("must fail (B): a piece naming a quest with a strict row but no played class is refused, never left out",
+     x["action"] == "refuse" and x["strict"] is None and x["focused"] is None
+     and any("LegendsQuest, which has a strict row" in w for w in x["why"]))
+x = d(**dict(B_CTX, changed=[PT + "cabinfever/CabinFever.kt"], present=[PT + "cabinfever/CabinFever.kt"]))
+want("#1696: by hand, a piece reaching only playthrough/spec/ classes: left out, said why, standard strict, focused"
+     " still dispatched", x["action"] == "dispatch" and x["focused"] and x["strict"] == r.STANDARD_STRICT
+     and any(s.startswith(r.LEFT_OUT_SAY.format(p="cabinfever")) and "#1696" in s for s in x["say"]))
+x = d(changed=[PT + "cabinfever/CabinFever.kt"], playthroughs=B_PLAYS, strict_importers={}, strict_rows=[])
+want("#1696: not by hand (SHIP-time), spec-only piece: focused dispatched, no strict, the note said",
+     x["action"] == "dispatch" and x["focused"] and x["strict"] is None
+     and any(s.startswith(r.LEFT_OUT_SAY.format(p="cabinfever")) for s in x["say"]))
+x = d(changed=[PT + "q3/Q3.kt"], strict_importers={}, strict_rows=[])
+want("B: a piece that plays a quest by name is unchanged, nothing said", x["strict"] == "q3" and "say" not in x)
+imp = r.strict_importers()
+want("B: the repo's importers: dttd -> DeathToTheDorgeshuunPlaythroughTest; nothing for godwars or spec/ classes",
+     "DeathToTheDorgeshuunPlaythroughTest" in imp.get("dttd", []) and "godwars" not in imp
+     and not any("Spec" in c for v in imp.values() for c in v))
+want("B: the repo's strict rows are read (header and comments skipped)",
+     "ColdWar" in r.strict_rows() and not any(q.startswith("#") for q in r.strict_rows()))
 
 
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
