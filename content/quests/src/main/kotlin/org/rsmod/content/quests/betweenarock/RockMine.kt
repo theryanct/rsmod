@@ -13,6 +13,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.betweenarock.BetweenARock.Companion.ASSEMBLED
@@ -97,6 +98,8 @@ constructor(
     override fun ScriptContext.startup() {
         onPlayerTimer(RockTimers.inside) { tick() }
         onPlayerLogin { loginOutside(player) }
+        // A logout takes the player's avatar down with them, so it doesn't stand until they come back.
+        onPlayerLogout { despawnAvatar(player) }
 
         for (wall in RockLocs.firewalls) {
             if (!isLocOpBound(wall, 1)) onLocOpLabel(locTypes, wall, "Jump-through") { jumpThrough(it) }
