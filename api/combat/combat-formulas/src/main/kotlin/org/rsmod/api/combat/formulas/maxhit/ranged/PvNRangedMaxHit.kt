@@ -90,6 +90,24 @@ constructor(
         return modifyPostSpec(source, specMaxHit, boltSpecDamage, rangeAttributes, npcAttributes)
     }
 
+    /**
+     * [damage] that skips the max hit (an enchanted ruby bolt's Blood Forfeit) through [target]'s cut by weapon
+     * ([RangedMaxHitOperations.cutByWeapon]), the same place the max hit takes it.
+     */
+    public fun cutByWeapon(
+        player: Player,
+        target: Npc,
+        attackType: RangedAttackType?,
+        attackStyle: RangedAttackStyle?,
+        damage: Int,
+    ): Int {
+        val type = target.visType
+        val rangeAttributes = rangedAttributes.collect(player, attackType, attackStyle)
+        val slayerTask = type.isSlayerTask(player)
+        val npcAttributes = npcAttributes.collect(type, target.hitpoints, target.baseHitpointsLvl, slayerTask)
+        return RangedMaxHitOperations.cutByWeapon(damage, rangeAttributes, npcAttributes)
+    }
+
     public fun computeModifiedDamage(
         source: Player,
         targetMagic: Int,

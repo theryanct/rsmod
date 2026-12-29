@@ -104,3 +104,10 @@ coords = '1_46_148_9_40'
 [[spawn]]
 obj = 'hundred_pirate_rock'
 coords = '1_46_148_6_39'
+
+# The Lost Tribe: the brooch on the tunnel floor past the cellar hole (Quest Helper grabBrooch
+# 3230,9610,0 "Pick up the brooch on the floor."; quick guide: "sits on the floor about 10 steps into
+# cave"). LostTribe.takeBrooch lets a player in the quest take it. rsmod-backlog#1318.
+[[spawn]]
+obj = 'lost_tribe_brooch'
+coords = '0_50_150_30_10'

@@ -28,6 +28,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -233,8 +234,10 @@ class MimicFightTest {
         }
 
     /**
-     * The player he stepped onto leaves before the re-op, a second player in his room: he isn't left in mode None (idle
-     * for good, with someone in his room), he goes back to his own mode.
+     * The player he stepped onto dies before the re-op, a second player in his room: he isn't left in mode None (idle
+     * for good, with someone in his room), he goes back to his own mode. A death, not a walk out of the room: the
+     * old re-op only checked isValidTarget(), still true for a living player outside, so only a dead (or logged-out)
+     * one shows the fix (rsmod-backlog#1549).
      */
     @Test
     fun GameTestState.`when the player he steps onto leaves before the re-op he leaves mode None`() =
@@ -248,7 +251,8 @@ class MimicFightTest {
             }
             forced(deps, boss, "step")
             advanceUntil({ boss.mode == NpcMode.None }, timeoutTicks = WAIT_TICKS) { "he never left his fight for the step" }
-            player.placeAt(OUTSIDE)
+            player.setCurrentLevel(stats.hitpoints, 0)
+            check(!player.isValidTarget()) { "SETUP: the player at 0 hitpoints is still a valid target" }
             advance(ticks = REOP_WATCH)
             check(boss.mode != NpcMode.None) { "left in mode None after his step (at ${boss.coords} from $home)" }
         }

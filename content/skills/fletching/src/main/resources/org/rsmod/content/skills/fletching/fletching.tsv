@@ -13,7 +13,9 @@ recipe	combine	xbows_crossbow_bolts_silver	10	43	25	1	-	xbows_crossbow_bolts_sil
 recipe	combine	mithril_arrow	15	45	112.5	2	-	headless_arrow	15	mithril_arrowheads	15
 recipe	combine	xbows_crossbow_bolts_steel	10	46	35	1	-	xbows_crossbow_bolts_steel_unfeathered	10	feather	10
 recipe	combine	mithril_dart	10	52	112	1	-	mithril_dart_tip	10	feather	10
+recipe	combine	slayer_broad_arrows	15	52	150	2	-	headless_arrow	15	slayer_broad_arrowhead	15
 recipe	combine	xbows_crossbow_bolts_mithril	10	54	50	1	-	xbows_crossbow_bolts_mithril_unfeathered	10	feather	10
+recipe	combine	slayer_broad_bolt	10	55	30	1	-	slayer_broad_bolt_unfinished	10	feather	10
 recipe	combine	adamant_arrow	15	60	150	2	-	headless_arrow	15	adamant_arrowheads	15
 recipe	combine	xbows_crossbow_bolts_adamantite	10	61	70	1	-	xbows_crossbow_bolts_adamantite_unfeathered	10	feather	10
 recipe	combine	adamant_dart	10	67	150	1	-	adamant_dart_tip	10	feather	10
@@ -100,6 +102,7 @@ recipe	chisel	xbows_bolt_tips_ruby	12	63	6.3	5	human_rubycutting	ruby	1
 recipe	chisel	xbows_bolt_tips_diamond	12	65	7	5	human_diamondcutting	diamond	1
 recipe	chisel	xbows_bolt_tips_dragonstone	12	71	8.2	5	human_dragonstonecutting	dragonstone	1
 recipe	chisel	xbows_bolt_tips_onyx	24	73	9.4	5	human_onyxcutting	onyx	1
+recipe	chisel	toxic_blowpipe	1	78	120	1	snakeboss_fletching	blowpipe_fang	1
 recipe	combine	opal_bolt	10	11	16	2	human_fletching_add_bolt_tips_bronze	bolt	10	opal_bolttips	10
 recipe	combine	xbows_crossbow_bolts_blurite_tipped_jade	10	26	24	2	human_fletching_add_bolt_tips_blurite	xbows_crossbow_bolts_blurite	10	xbows_bolt_tips_jade	10
 recipe	combine	pearl_bolt	10	41	32	2	human_fletching_add_bolt_tips_iron	xbows_crossbow_bolts_iron	10	pearl_bolttips	10

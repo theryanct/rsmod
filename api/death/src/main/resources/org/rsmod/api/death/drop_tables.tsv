@@ -2126,19 +2126,27 @@ main	436	1	1	0	1	64	# copper_ore
 main	1440	1	1	0	1	64	# earth_talisman
 main	1965	1	1	0	1	128	# cabbage
 
-table	2463,2465,2467	# Cyclops / Warriors' Guild Rooftop
+# Warriors' Guild cyclopes, hand-built 2026-12-28 (rsmod-backlog#1455) from the Wiki page "Cyclops", Drops. The generator
+# read the page's ==== sections as one main table and missed the herb, seed, gem and rare-table slots (rsmod-backlog#1628);
+# tools/drop-tables/wiki_drops_to_tsv.py keeps these blocks as they are (HAND_BUILT). Defenders are left out until the
+# guild's cyclops rooms are built (#1455 part B), and the basement's 1/100 dragon defender pre-roll with them. No Wiki row
+# is missing: the top floor's table adds up to 91/100 because a player can only get their next defender (one 2/100 slot,
+# 93/100 with it); the Wiki doesn't say what the other 7/100 is, so it and the defender's 2/100 drop nothing here. Long and
+# curved bones are the Wiki's Tertiary (independent rolls); the cyclops bone
+# (Rag and Bone Man III only) is not here; clues are in clue_drops.tsv.
+table	2463,2465,2467	# Cyclops / Warriors' Guild Rooftop (level 56), hand-built
 always	532	1	1	0	# big_bones
-main	869	4	13	0	4	25	# black_knife
-main	1105	1	1	0	1	50	# steel_chainbody
-main	1309	1	1	0	1	50	# iron_2h_sword
-main	1101	1	1	0	1	50	# iron_chainbody
-main	1207	1	1	0	1	50	# steel_dagger
-main	1424	1	1	0	1	50	# steel_mace
-main	1281	1	1	0	1	50	# steel_sword
-main	1365	1	1	0	1	50	# steel_battleaxe
-main	1311	1	1	0	1	50	# steel_2h_sword
-main	1295	1	1	0	1	50	# steel_longsword
-main	1141	1	1	0	1	50	# steel_med_helm
+main	869	4	13	0	16	100	# black_knife
+main	1105	1	1	0	2	100	# steel_chainbody
+main	1309	1	1	0	2	100	# iron_2h_sword
+main	1101	1	1	0	2	100	# iron_chainbody
+main	1207	1	1	0	2	100	# steel_dagger
+main	1424	1	1	0	2	100	# steel_mace
+main	1281	1	1	0	2	100	# steel_sword
+main	1365	1	1	0	2	100	# steel_battleaxe
+main	1311	1	1	0	2	100	# steel_2h_sword
+main	1295	1	1	0	2	100	# steel_longsword
+main	1141	1	1	0	2	100	# steel_med_helm
 main	1313	1	1	0	1	100	# black_2h_sword
 main	1209	1	1	0	1	100	# mithril_dagger
 main	1299	1	1	0	1	100	# mithril_longsword
@@ -2147,41 +2155,70 @@ main	1283	1	1	0	1	100	# black_sword
 main	1297	1	1	0	1	100	# black_longsword
 main	1217	1	1	0	1	100	# black_dagger
 main	1317	1	1	0	1	100	# adamant_2h_sword
-main	8844	1	1	0	1	50	# bronze_parryingdagger
-main	8845	1	1	0	1	50	# iron_parryingdagger
-main	8846	1	1	0	1	50	# steel_parryingdagger
-main	8847	1	1	0	1	50	# black_parryingdagger
-main	8848	1	1	0	1	50	# mithril_parryingdagger
-main	8849	1	1	0	1	50	# adamant_parryingdagger
-main	8850	1	1	0	1	50	# rune_parryingdagger
+sharedref	herb	3	100
+sharedref	uncommonseed	1	100
 main	995	3	102	0	31	100	# coins
-main	995	5	204	0	1	10	# coins
-main	10976	1	1	0	1	400	# dorgesh_construction_bone
-main	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+main	995	5	204	0	10	100	# coins
+sharedref	gem	2	100
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 
-table	2137,2138,2139,2140,2141,2142	# Cyclops / Warriors' Guild Basement
+# The level 76 cyclopes share the level 56 table (the Wiki infobox gives both versions the "Warriors' Guild Rooftop" drops).
+# They are not spawned yet (#1455 part B).
+table	2464,2466,2468	# Cyclops / Warriors' Guild Rooftop (level 76), hand-built
 always	532	1	1	0	# big_bones
-main	12954	1	1	0	1	100	# dragon_parryingdagger
-main	1317	1	1	0	1	25	# adamant_2h_sword
-main	809	12	12	0	3	50	# mithril_dart
-main	1211	1	1	0	1	20	# adamant_dagger
-main	1165	1	1	0	1	20	# black_full_helm
-main	1426	1	1	0	1	20	# black_mace
-main	1329	1	1	0	1	20	# mithril_scimitar
-main	1197	1	1	0	1	20	# mithril_kiteshield
-main	1119	1	1	0	1	20	# steel_platebody
+main	869	4	13	0	16	100	# black_knife
+main	1105	1	1	0	2	100	# steel_chainbody
+main	1309	1	1	0	2	100	# iron_2h_sword
+main	1101	1	1	0	2	100	# iron_chainbody
+main	1207	1	1	0	2	100	# steel_dagger
+main	1424	1	1	0	2	100	# steel_mace
+main	1281	1	1	0	2	100	# steel_sword
+main	1365	1	1	0	2	100	# steel_battleaxe
+main	1311	1	1	0	2	100	# steel_2h_sword
+main	1295	1	1	0	2	100	# steel_longsword
+main	1141	1	1	0	2	100	# steel_med_helm
+main	1313	1	1	0	1	100	# black_2h_sword
+main	1209	1	1	0	1	100	# mithril_dagger
+main	1299	1	1	0	1	100	# mithril_longsword
+main	1430	1	1	0	1	100	# adamant_mace
+main	1283	1	1	0	1	100	# black_sword
+main	1297	1	1	0	1	100	# black_longsword
+main	1217	1	1	0	1	100	# black_dagger
+main	1317	1	1	0	1	100	# adamant_2h_sword
+sharedref	herb	3	100
+sharedref	uncommonseed	1	100
+main	995	3	102	0	31	100	# coins
+main	995	5	204	0	10	100	# coins
+sharedref	gem	2	100
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	2137,2138,2139,2140,2141,2142	# Cyclops / Warriors' Guild Basement (level 106), hand-built
+always	532	1	1	0	# big_bones
+main	1317	1	1	0	4	100	# adamant_2h_sword
+main	809	12	12	0	6	100	# mithril_dart
+main	1211	1	1	0	5	100	# adamant_dagger
+main	1165	1	1	0	5	100	# black_full_helm
+main	1426	1	1	0	5	100	# black_mace
+main	1329	1	1	0	5	100	# mithril_scimitar
+main	1197	1	1	0	5	100	# mithril_kiteshield
+main	1119	1	1	0	5	100	# steel_platebody
 main	1105	1	1	0	7	100	# steel_chainbody
-main	869	22	22	0	1	25	# black_knife
-main	1071	1	1	0	1	25	# mithril_platelegs
-main	1217	1	1	0	1	20	# black_dagger
+main	869	22	22	0	4	100	# black_knife
+main	1071	1	1	0	4	100	# mithril_platelegs
+main	1217	1	1	0	5	100	# black_dagger
 main	1147	1	1	0	3	100	# rune_med_helm
 main	1183	1	1	0	1	100	# adamant_sq_shield
 main	1163	1	1	0	1	100	# rune_full_helm
+sharedref	herb	4	100
+sharedref	uncommonseed	3	100
 main	995	96	96	0	11	100	# coins
-main	995	350	449	0	2	25	# coins
+main	995	350	449	0	8	100	# coins
 main	379	1	1	0	7	100	# lobster
-main	10976	1	1	0	1	400	# dorgesh_construction_bone
-main	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+sharedref	rdt	2	100
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 
 table	2097	# Cyclops (Ardougne Zoo)
 always	532	1	1	0	# big_bones

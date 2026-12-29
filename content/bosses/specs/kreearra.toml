@@ -84,6 +84,7 @@ name = "swipe"
 style = "melee_crush"
 max_hit = 25
 range = 1
+# Wiki infobox "attack speed = 3", the cache's 3 (was 0, a placeholder; his fight is the npc's own combat).
 speed = 3
 weight = 1
 distance = "near"

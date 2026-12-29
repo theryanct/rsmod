@@ -1,7 +1,7 @@
 # Per-form npc attributes from the OSRS Wiki (Infobox Monster `attribute`, Bucket API infobox_monster,
 # fetched 2026-12-09 by the checker: quest-audit/npc-attributes-perform.tsv), keyed by internal name.
-# Read by NpcAttributeTable: demon, undead, leafy, rat, shade, xerician, dragon, kalphite (OR the cache
-# params), flying (api/combat FlyingMelee). Stored, no reader yet: spectral, fiery, vampyre1/2/3, penance, golem.
+# Read by NpcAttributeTable: demon, undead, leafy, rat, shade, xerician, dragon, kalphite, fiery (OR the cache
+# params), flying (api/combat FlyingMelee). Stored, no reader yet: spectral, vampyre1/2/3, penance, golem.
 internal	attributes	source
 abyssalsire_lung	demon	Wiki:Respiratory system
 abyssalsire_sire_apocalypse	demon	Wiki:Abyssal Sire

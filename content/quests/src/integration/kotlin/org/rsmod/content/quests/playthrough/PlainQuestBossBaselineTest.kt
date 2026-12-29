@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
+import org.rsmod.content.bosses.toolkit.SelfStartingBosses
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.betweenarock.RockMine
@@ -188,7 +189,10 @@ class PlainQuestBossBaselineTest {
 
     private fun GameTestState.fight(npc: String, quest: KClass<out PluginScript>, series: FightSeries): BossFightLog {
         var log: BossFightLog? = null
-        val scripts = CombatScripts.scripts + listOf(FightWorld::class, TempSpawnsScript::class, quest)
+        // SelfStartingBosses too: it starts each quest boss whose spec says starts_itself (Melzar), and with it his
+        // attack picker. Without it the test fought with the picker another world in the JVM had registered, with that
+        // world's random (the booted server's, seeded by the clock, when run alone): r67 focused 52395776885.
+        val scripts = CombatScripts.scripts + listOf(SelfStartingBosses::class, FightWorld::class, TempSpawnsScript::class, quest)
         val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
         runInjectedGameTest(Deps::class, modules, *scripts.toTypedArray()) {
             for (dx in -32..32 step 8) for (dz in -32..32 step 8) allocZoneCollision(FIELD.translate(dx, dz))

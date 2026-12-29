@@ -27,9 +27,15 @@ class StrictWalkLegendsCaveExitTest {
         PlaythroughMode.reset()
     }
 
-    /** Where strict play was left at step 142 (run 50759359978): the walker's own agility shortcut took it there. */
+    /**
+     * Where strict play was left at step 142 (run 50759359978) was 2769,9340: the old ungated crack moved the walker
+     * one tile into the wall there. Since rsmod-backlog#1584 the crack is a real shortcut (96 Agility, Legends' Quest
+     * done; 2764,9339 <-> 2770,9340), so nothing puts a player on that tile any more and its only way off is the
+     * shortcut. The case starts on the shortcut's cave end instead, one tile east.
+     */
     @Test
-    fun GameTestState.`strict - out of the shaman's cave to the reeds from where strict play stopped`() = outToReeds(STOPPED_AT)
+    fun GameTestState.`strict - out of the shaman's cave to the reeds from where strict play stopped`() =
+        outToReeds(SHORTCUT_CAVE_END)
 
     /** Where step 142 started: just outside the flames, after walking through them. */
     @Test
@@ -82,7 +88,8 @@ class StrictWalkLegendsCaveExitTest {
     private companion object {
         /** LegendsQuestPlaythroughTest: outside the flames, the cave's exit, the reeds. */
         val OUTSIDE_FLAMES = CoordGrid(2790, 9334, 0)
-        val STOPPED_AT = CoordGrid(2769, 9340, 0)
+        /** agility.tsv legends_quest_cave_shortcut: its end on the cave's exit side. */
+        val SHORTCUT_CAVE_END = CoordGrid(2770, 9340, 0)
         val CAVE_EXIT = CoordGrid(2773, 9342, 0)
         val REEDS = CoordGrid(2836, 2916, 0)
         /** LegendsQuest.MOSSY_ROCK_OUTSIDE: where the exit puts you. */

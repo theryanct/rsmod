@@ -210,7 +210,7 @@ clue	medium	14716,14717,14718,14719,14720,14721,14722,14723	1	128	# Guard (Tlati
 clue	hard	260,261,262,263,264	1	128	# Green dragon#Regular
 clue	hard	7868,7869,7870	1	128	# Green dragon#Wilderness Slayer Cave
 clue	hard	437	1	128	# Jelly#Regular
-clue	hard	2463,2465,2467	1	512	# Cyclops#Warriors' Guild Rooftop
+clue	hard	2463,2464,2465,2466,2467,2468	1	512	# Cyclops#Warriors' Guild Rooftop (2464,2466,2468, the level 76 ones, added by hand 2026-12-28: rsmod-backlog#1455)
 clue	hard	2137,2138,2139,2140,2141,2142	1	256	# Cyclops#Warriors' Guild Basement
 clue	hard	415,416	1	128	# Abyssal demon#Standard
 clue	hard	11239	1	128	# Abyssal demon#Wilderness Slayer Cave

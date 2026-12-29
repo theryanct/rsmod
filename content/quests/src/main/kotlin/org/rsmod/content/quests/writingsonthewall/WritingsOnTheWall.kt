@@ -361,11 +361,40 @@ constructor(
             // QH 44: Hudson at the hideout finishes it (an interrupted lair scene replays here).
             stage == REVEALED -> finishLair()
             stage in LAIR until COMPLETE -> section(npc, "Talking to Sergeant Hudson again")
-            else ->
-                startDialogue(npc) {
-                    // Authored (not Wiki): after the quest.
-                    chatNpc(neutral, "Thanks again for your help, adventurer.")
+            else -> afterQuestHudson(npc)
+        }
+    }
+
+    /**
+     * After the quest Hudson sells another amulet of sight for 1,500 coins (Wiki "Amulet of sight":
+     * "another amulet can be purchased from Sergeant Hudson for 1,500 coins"; lines from
+     * Transcript:Sergeant Hudson, "Could I have another amulet?"). rsmod-backlog#797 / #735.
+     */
+    private suspend fun ProtectedAccess.afterQuestHudson(npc: Npc) {
+        startDialogue(npc) {
+            // Authored (not Wiki): after the quest.
+            chatNpc(neutral, "Thanks again for your help, adventurer.")
+            // Authored (not Wiki): the menu's other option.
+            if (!choice2("Could I have another amulet?", true, "Never mind.", false)) return@startDialogue
+            chatPlayer(quiz, "Could I have another amulet?") // wiki: Transcript:Sergeant Hudson
+            chatNpc(neutral, "You can, but it will cost you 1,500 coins.") // wiki: Transcript:Sergeant Hudson
+            when {
+                invTotal(inv, WotwObjs.coins) < AMULET_PRICE ->
+                    chatPlayer(neutral, "Ah, I don't have enough on me. Never mind.") // wiki: Transcript:Sergeant Hudson
+                inv.freeSpace() == 0 && invTotal(inv, WotwObjs.coins) != AMULET_PRICE ->
+                    chatPlayer(neutral, "Ah, I don't have enough space to carry it. Never mind.") // wiki: Transcript:Sergeant Hudson
+                !choice2("Yes", true, "No", false, title = "Pay 1,500 coins for an amulet of sight?") -> { // wiki: Transcript:Sergeant Hudson
+                    chatPlayer(neutral, "I think I'll pass.") // wiki: Transcript:Sergeant Hudson
+                    chatNpc(neutral, "Very well.") // wiki: Transcript:Sergeant Hudson
                 }
+                else -> {
+                    chatPlayer(happy, "Sounds good to me.") // wiki: Transcript:Sergeant Hudson
+                    invDel(inv, WotwObjs.coins, AMULET_PRICE)
+                    invAdd(inv, WotwObjs.amulet)
+                    mesbox("You give Sergeant Hudson 1,500 coins and he gives you an amulet of sight in return.") // wiki: Transcript:Sergeant Hudson
+                    chatPlayer(happy, "Thanks!") // wiki: Transcript:Sergeant Hudson
+                }
+            }
         }
     }
 
@@ -684,6 +713,8 @@ constructor(
         private const val AGILITY_REQUIRED = 22
         private const val THIEVING_REQUIRED = 20
         private const val REWARD_XP = 2500.0
+        /** Wiki "Amulet of sight": Hudson's price for another after the quest. */
+        private const val AMULET_PRICE = 1500
 
         private const val LAN = "Talking to Lan the Butcher"
         private const val SHOW_KNIFE = "I found this knife under your bed..."
@@ -837,6 +868,7 @@ internal object WotwObjs : ObjReferences() {
     val hos_letter = find("wotw_letter_hosidius")
     val certificate = find("wotw_certificate_hosidius")
     val amulet = find("amulet_of_sight")
+    val coins = find("coins")
 }
 
 internal object WotwVarBits : VarBitReferences() {

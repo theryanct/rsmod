@@ -6,7 +6,7 @@ Args: recipes.json item_ids.json sym_dir out.tsv log.tsv
 
 Covers: knife on logs (arrow shafts, unstrung bows, stocks...), bow string on unstrung bows, and
 "sets" combining two items (arrow shafts + feathers, headless arrows + arrowtips, dart tips +
-feathers, unfinished bolts + feathers - plain feathers only).
+feathers, unfinished bolts + feathers - plain feathers only; broad arrowheads and unfinished broad bolts).
 
 Output (tab separated):
   recipe <kind knife|string|combine> <product> <product qty> <level> <xp> <ticks> <anim|->
@@ -66,6 +66,8 @@ def kind_of(r):
         if pair == {"Arrow shaft", "Feather"}: return "combine"
         if "Headless arrow" in pair and any(m.endswith("arrowtips") for m in mats): return "combine"
         if "Feather" in pair and any(m.endswith("dart tip") or m.endswith("bolts (unf)") for m in mats): return "combine"
+        # Broad arrows and bolts (rsmod-backlog#494; Fletching.kt gates them on Broader Fletching).
+        if pair == {"Headless arrow", "Broad arrowheads"} or pair == {"Unfinished broad bolts", "Feather"}: return "combine"
     return None
 
 
@@ -158,6 +160,10 @@ MANUAL += [
     ("bronze", "nails_bronze", 7, 8.4), ("iron", "nails_iron", 18, 15.6), ("steel", "nails", 33, 30.6),
     ("black", "nails_black", 38, 39), ("mithril", "nails_mithril", 49, 45), ("adamant", "nails_adamant", 62, 61.2),
     ("rune", "nails_rune", 77, 75)]]
+# Toxic blowpipe (rsmod-backlog#1454; Wiki "Toxic blowpipe", Creation: a chisel on a tanzanite fang, 78 Fletching,
+# 120 xp, "ticks = 0", kept at the 1 tick the other non-knife rows floor to). The anim is the cache's
+# snakeboss_fletching (no Wiki source names one).
+MANUAL += [("chisel", "toxic_blowpipe", 1, 78, 120, 1, "snakeboss_fletching", [("blowpipe_fang", 1)])]
 # Comp ogre bow (Wiki "Unstrung comp bow" / "Comp ogre bow"; Zogre Flesh Eaters).
 MANUAL += [
     ("knife", "unstrung_zogre_bow", 1, 30, 45, 3, "human_fletching", [("achey_tree_logs", 1), ("wolf_bones", 1)]),

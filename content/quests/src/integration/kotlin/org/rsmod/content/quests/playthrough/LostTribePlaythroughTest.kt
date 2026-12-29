@@ -140,7 +140,8 @@ class LostTribePlaythroughTest {
     /** Quick guide 3 to "Search the crate south of the ladder": the silverware in hand. */
     private fun PlaythroughBuilder.toSilverware() {
         toConvinced()
-        // The cellar: a pickaxe on the rubble reopens the tunnel and turns up the brooch.
+        // The cellar: a pickaxe on the rubble reopens the tunnel; the brooch lies on its floor (Quest Helper grabBrooch
+        // 3230,9610, rsmod-backlog#1318; quests objs.toml).
         give("bronze_pickaxe")
         useOnLoc(
             "bronze_pickaxe",
@@ -149,6 +150,11 @@ class LostTribePlaythroughTest {
             radius = 4,
         )
         expectState(LostTribe.TUNNEL)
+        expectNotCarrying("lost_tribe_brooch")
+        locOp("lost_tribe_cavewall_hole_walldecor", "Squeeze-through", near = HOLE_CELLAR_SIDE, radius = 0)
+        expectNear(TUNNEL_SIDE, radius = 1)
+        // Test worlds don't load map obj spawns (PlaythroughDsl pickUp), so this pickUp places the brooch on its spawn tile.
+        pickUp("lost_tribe_brooch", near = BROOCH, radius = 0)
         expectCarrying("lost_tribe_brooch")
         // Show the brooch to the Duke.
         talk("duke_of_lumbridge", options = listOf("I dug through the rubble..."))
@@ -233,6 +239,9 @@ class LostTribePlaythroughTest {
         val HOLE_CELLAR_SIDE = CoordGrid(3219, 9618, 0)
         /** LostTribe TUNNEL_SIDE: where the squeeze through the hole leaves the player. */
         val TUNNEL_SIDE = CoordGrid(3222, 9618, 0)
+
+        /** The brooch's floor spawn (Quest Helper grabBrooch). */
+        val BROOCH = CoordGrid(3230, 9610, 0)
         /** Wiki maps: Reldo's bookcase, Sigmund's chest (1st floor), the H.A.M. hideout crate. */
         val BOOKCASE = CoordGrid(3207, 3496, 0)
         val CHEST = CoordGrid(3209, 3217, 1)

@@ -508,7 +508,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchHideoutChest() {
-        if (!carnilleanSide || state != SIDED || bit(HcVarBits.found_armour) == 1) {
+        // A lost set is found again (rsmod-backlog#1323; Quest Helper: drop it and search the chest for more; Wiki: the
+        // drop trick gives a spare set): while none is carried or banked, until it is given to Ceril.
+        val owned = invTotal(inv, HcObjs.armour) + invTotal(bank, HcObjs.armour) > 0
+        if (!carnilleanSide || state != SIDED || (bit(HcVarBits.found_armour) == 1 && owned)) {
             mes("The chest is empty.")
             return
         }

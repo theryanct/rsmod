@@ -16,9 +16,12 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.isType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -31,6 +34,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Rum Deal's fever spiders (`deal_fever_spiders1`) spread it too, unless the player wears slayer
  * gloves (`deal_slayer_gloves`, Wiki).
+ *
+ * An inoculation bracelet worn on the hands (Wiki "Inoculation bracelet": "it protects the wearer
+ * from a total of 275 disease damage. This includes the negative stat bonus 'damage.' Players still
+ * get diseased, but it reduces the damage normally taken from the disease to 0. It degrades to dust
+ * once its protection has been depleted.") takes each drain or hit in place of the player; the
+ * points used are the saved server varp `inoculation_used` (one bracelet's worth, reset when it
+ * crumbles). Not built: its Check op while worn.
  *
  * Simplified: a 1 in 4 chance on any zogre attack (the Wiki gives no rate); one severity for all
  * sources (Slash Bash's drain is up to 15 in OSRS); no Sanfew serum immunity (not on this server).
@@ -71,7 +81,10 @@ class ZogreDisease @Inject constructor(private val random: GameRandom) : PluginS
         val skill = DRAINED[random.of(0, DRAINED.size - 1)]
         val level = player.stat(skill)
         val amount = random.of(1, MAX_DRAIN)
-        if (level > 1) {
+        if (player.worn[Wearpos.Hands.slot].isType(DiseaseObjs.inoculation_bracelet)) {
+            val damage = if (level > 1) amount.coerceAtMost(level - 1) else amount
+            braceletAbsorbs(player, damage)
+        } else if (level > 1) {
             player.statSub(skill, amount.coerceAtMost(level - 1), 0)
         } else {
             player.queueHit(delay = 1, type = HitType.Typeless, damage = amount, hitmark = hitmark_groups.disease)
@@ -83,8 +96,22 @@ class ZogreDisease @Inject constructor(private val random: GameRandom) : PluginS
         }
     }
 
+    /** The worn bracelet takes [damage] points; at 275 used it crumbles and the count resets. */
+    private fun braceletAbsorbs(player: Player, damage: Int) {
+        val used = player.vars[DiseaseVarps.inoculation_used] + damage
+        if (used < BRACELET_POINTS) {
+            VarPlayerIntMapSetter.set(player, DiseaseVarps.inoculation_used, used)
+            return
+        }
+        VarPlayerIntMapSetter.set(player, DiseaseVarps.inoculation_used, 0)
+        player.worn[Wearpos.Hands.slot] = null
+        player.rebuildAppearance()
+        player.mes("Your inoculation bracelet crumbles to dust.") // Authored (not Wiki).
+    }
+
     private companion object {
         const val PERIOD = 30
+        const val BRACELET_POINTS = 275
         const val CHANCE = 4
         const val ZOGRE_PERIODS = 30
         const val BASH_PERIODS = 50
@@ -158,11 +185,21 @@ internal object DiseaseNpcs : NpcReferences() {
 
 internal object DiseaseObjs : ObjReferences() {
     val slayer_gloves = find("deal_slayer_gloves")
+    val inoculation_bracelet = find("jewl_bracelet_of_innoculation")
 }
 
 internal object DiseaseVarps : VarpReferences() {
     /** Cache varp: disease periods left (shared with Herblore's Relicym's balm). */
     val disease = find("disease")
+
+    /** Server varp (saved): disease points the worn inoculation bracelet has taken (of 275). */
+    val inoculation_used = find("inoculation_used")
+}
+
+internal object DiseaseVarpBuilds : VarpBuilder() {
+    init {
+        build("inoculation_used")
+    }
 }
 
 internal object DiseaseTimers : TimerReferences() {

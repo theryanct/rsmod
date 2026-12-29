@@ -962,11 +962,17 @@ public object BossArenas {
         player.softTimer(ArenaTimers.inside, INSIDE_CHECK_TICKS)
     }
 
-    /** Run after a player leaves [key]'s arena through its exit (never cleared: register any time). */
+    /**
+     * Run after a player leaves [key]'s arena through its exit; register any time. Like [onReset], a hook from the same
+     * place (the same lambda, so the same class) replaces the earlier one: a script started again (a new world, each
+     * test) keeps one hook per boss, and the old one, with the world its script holds, is let go.
+     */
     internal val exitHooks = java.util.concurrent.ConcurrentHashMap<String, MutableList<(Player) -> Unit>>()
 
     public fun onExit(key: String, hook: (Player) -> Unit) {
-        exitHooks.getOrPut(key) { java.util.concurrent.CopyOnWriteArrayList() } += hook
+        val hooks = exitHooks.getOrPut(key) { java.util.concurrent.CopyOnWriteArrayList() }
+        hooks.removeAll { it.javaClass == hook.javaClass }
+        hooks += hook
     }
 
     /**

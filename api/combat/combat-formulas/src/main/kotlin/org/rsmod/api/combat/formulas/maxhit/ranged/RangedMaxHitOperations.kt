@@ -153,13 +153,22 @@ public object RangedMaxHitOperations {
 
         modified += boltSpecDamage
 
+        return cutByWeapon(modified, rangeAttributes, npcAttributes)
+    }
+
+    /**
+     * The target's own cut by weapon: the Corporeal Beast takes half from anything but a corpbane weapon. Also for
+     * damage that skips the max hit: Wiki "Corporeal Beast/Strategies", the reduction "applies to the special effect of
+     * enchanted ruby bolts, before the cap of 100 damage" (rsmod-backlog#1453).
+     */
+    public fun cutByWeapon(
+        damage: Int,
+        rangeAttributes: EnumSet<CombatRangedAttributes>,
+        npcAttributes: EnumSet<CombatNpcAttributes>,
+    ): Int {
         val corpBeastReduction =
             NpcAttr.CorporealBeast in npcAttributes && RangeAttr.CorpBaneWeapon !in rangeAttributes
-        if (corpBeastReduction) {
-            modified /= 2
-        }
-
-        return modified
+        return if (corpBeastReduction) damage / 2 else damage
     }
 
     public fun calculateEffectiveRanged(player: Player, attackStyle: RangedAttackStyle?): Int =

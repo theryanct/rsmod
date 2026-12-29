@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.LocUEvents
+import org.rsmod.api.player.events.interact.ObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.tools.hasTool
@@ -15,6 +16,11 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpObj1
+import org.rsmod.api.script.onOpObj2
+import org.rsmod.api.script.onOpObj3
+import org.rsmod.api.script.onOpObj4
+import org.rsmod.api.script.onOpObj5
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -41,8 +47,12 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-// Out of scope for now: lighting logs already on the ground ("Light" op), coloured
-// logs/firelighters, Wintertodt, pyromancer outfit.
+// Out of scope for now: coloured logs/firelighters, Wintertodt, pyromancer outfit.
+//
+// Logs already on the ground (Wiki "Firemaking": "Drop the log, then right-click the log and
+// select the 'light log' option."): the ground op labelled "Light" lights them where they lie,
+// with a tinderbox carried (or on the tool belt), from the player's tile on top of them; the same
+// attempts, xp and step west as lighting from the inventory.
 //
 // Barbarian firemaking (Wiki "Barbarian Training"): once Otto has taught it (`brut_fire` >= 1), any
 // standard bow lights logs for the tinderbox xp at the barbarian levels ([BurnableLog.bowLevel]);
@@ -77,6 +87,8 @@ constructor(
             onOpHeldU(firemaking_objs.tinderbox, log.obj) { light(log) }
             // "Light" on the logs (tool-belt material op): tinderbox carried or on the belt.
             onOpHeldLabel(objTypes, log.obj, "Light") { lightWithTinderbox(log) }
+            // "Light" on logs lying on the ground.
+            bindGroundLight(log)
             // Barbarian firemaking: bow -> logs and logs -> bow.
             for ((bow, seq) in FiremakingBows.bows) {
                 onOpHeldU(bow, log.obj) { lightWithBow(log, seq) }
@@ -213,7 +225,7 @@ constructor(
         }
         invDel(inv, job.log.obj, count = 1)
         faceSquare(tile)
-        anim(firemaking_seqs.tend_fire)
+        anim(job.log.feedSeq)
         extendBurn(tile, current)
         statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
         spam("You add the logs to the fire.") // Authored (QoL feature).
@@ -237,6 +249,47 @@ constructor(
         lit.expiresAt = now + burn
         locRepo.change(current, firemaking_locs.fire, burn)
         objRepo.rescheduleDelayed(lit.ashes, burn)
+    }
+
+    /** Binds [log]'s ground op labelled "Light" (cache op list), unless another script has it. */
+    private fun ScriptContext.bindGroundLight(log: BurnableLog) {
+        val op = objTypes[log.obj].op.indexOfFirst { it.equals("Light", ignoreCase = true) } + 1
+        val event =
+            when (op) {
+                1 -> ObjEvents.Op1::class.java
+                2 -> ObjEvents.Op2::class.java
+                3 -> ObjEvents.Op3::class.java
+                4 -> ObjEvents.Op4::class.java
+                5 -> ObjEvents.Op5::class.java
+                else -> return
+            }
+        if (eventBus.contains(event, log.obj.id)) return
+        when (op) {
+            1 -> onOpObj1(log.obj) { lightGround(log, it.obj) }
+            2 -> onOpObj2(log.obj) { lightGround(log, it.obj) }
+            3 -> onOpObj3(log.obj) { lightGround(log, it.obj) }
+            4 -> onOpObj4(log.obj) { lightGround(log, it.obj) }
+            else -> onOpObj5(log.obj) { lightGround(log, it.obj) }
+        }
+    }
+
+    /** "Light" on [logs] lying on the ground: lit where they lie, the player on their tile. */
+    private fun ProtectedAccess.lightGround(log: BurnableLog, logs: Obj) {
+        if (!player.hasTool(firemaking_objs.tinderbox)) {
+            mes("You need a tinderbox to light these logs.")
+            return
+        }
+        if (player.firemakingLvl < log.level) {
+            mes("You need a Firemaking level of ${log.level} to burn these logs.")
+            return
+        }
+        val tile = logs.coords
+        if (coords != tile || !canLightAt(tile)) {
+            mes("You can't light a fire here.")
+            return
+        }
+        mes("You attempt to light the logs.")
+        lightAttempt(FmJob.Light(log, firemaking_seqs.human_createfire, tile, logs, bowLesson = false))
     }
 
     private fun ProtectedAccess.lightWithTinderbox(log: BurnableLog) {
@@ -314,7 +367,8 @@ constructor(
         }
 
         // Logs may have been picked up by someone else (or despawned) while we were lighting.
-        if (!objRepo.del(job.groundLogs, duration = Int.MAX_VALUE)) {
+        // The default respawn: a player's logs never come back, a map spawn returns at its own time.
+        if (!objRepo.del(job.groundLogs)) {
             resetAnim()
             return
         }
@@ -406,7 +460,7 @@ constructor(
     }
 
     /** [bowLevel]: the Wiki "Barbarian Training" bow-lighting level (same xp as a tinderbox). */
-    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int)
+    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int, val feedSeq: SeqType)
 
     private class LitFire(val fullTicks: Int, var expiresAt: Int, val ashes: Obj)
 
@@ -445,17 +499,24 @@ constructor(
 
         val burnableLogs =
             listOf(
-                BurnableLog(firemaking_objs.logs, 1, 40.0, 21),
-                BurnableLog(firemaking_objs.achey_tree_logs, 1, 40.0, 21),
-                BurnableLog(firemaking_objs.oak_logs, 15, 60.0, 35),
-                BurnableLog(firemaking_objs.willow_logs, 30, 90.0, 50),
-                BurnableLog(firemaking_objs.teak_logs, 35, 105.0, 55),
-                BurnableLog(firemaking_objs.arctic_pine_logs, 42, 125.0, 62),
-                BurnableLog(firemaking_objs.maple_logs, 45, 135.0, 65),
-                BurnableLog(firemaking_objs.mahogany_logs, 50, 157.5, 70),
-                BurnableLog(firemaking_objs.yew_logs, 60, 202.5, 80),
-                BurnableLog(firemaking_objs.magic_logs, 75, 303.8, 95),
-                BurnableLog(firemaking_objs.redwood_logs, 90, 350.0, 99),
+                BurnableLog(firemaking_objs.logs, 1, 40.0, 21, firemaking_seqs.feed_logs),
+                BurnableLog(firemaking_objs.achey_tree_logs, 1, 40.0, 21, firemaking_seqs.feed_achey_tree_logs),
+                BurnableLog(firemaking_objs.oak_logs, 15, 60.0, 35, firemaking_seqs.feed_oak_logs),
+                BurnableLog(firemaking_objs.willow_logs, 30, 90.0, 50, firemaking_seqs.feed_willow_logs),
+                BurnableLog(firemaking_objs.teak_logs, 35, 105.0, 55, firemaking_seqs.feed_teak_logs),
+                BurnableLog(firemaking_objs.arctic_pine_logs, 42, 125.0, 62, firemaking_seqs.feed_arctic_pine_logs),
+                BurnableLog(firemaking_objs.maple_logs, 45, 135.0, 65, firemaking_seqs.feed_maple_logs),
+                BurnableLog(firemaking_objs.mahogany_logs, 50, 157.5, 70, firemaking_seqs.feed_mahogany_logs),
+                BurnableLog(firemaking_objs.yew_logs, 60, 202.5, 80, firemaking_seqs.feed_yew_logs),
+                BurnableLog(firemaking_objs.magic_logs, 75, 303.8, 95, firemaking_seqs.feed_magic_logs),
+                BurnableLog(firemaking_objs.redwood_logs, 90, 350.0, 99, firemaking_seqs.feed_redwood_logs),
+                // Sailing logs: Wiki "Firemaking" levels and xp. Bow levels from "Firemaking/Level up
+                // table" (jatoba 60, camphor 86, ironwood and rosewood 99); jatoba's is also on the
+                // "Jatoba logs" infobox. The "Barbarian Training" table leaves jatoba out.
+                BurnableLog(firemaking_objs.jatoba_logs, 40, 120.0, 60, firemaking_seqs.feed_jatoba_logs),
+                BurnableLog(firemaking_objs.camphor_logs, 66, 180.0, 86, firemaking_seqs.feed_camphor_logs),
+                BurnableLog(firemaking_objs.ironwood_logs, 80, 220.5, 99, firemaking_seqs.feed_ironwood_logs),
+                BurnableLog(firemaking_objs.rosewood_logs, 92, 268.0, 99, firemaking_seqs.feed_rosewood_logs),
             )
     }
 }

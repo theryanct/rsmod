@@ -126,6 +126,12 @@ jobs:
             echo "test report files: $(ls ci-xml/.data/integ | tr '\n' ' ')"
           fi
           python3 -I tools/ci/ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv
+          # The test processes' collector logs (integ_shard.sh, PART-MEMORY), read by hand (12-27): they ride in this
+          # part's JUnit artifact, never a step of their own, and a copy that fails never fails the part.
+          # Each part in its own folder, so the report job's merged download never overwrites one part's with another's.
+          gcd=ci-xml/.data/gc/part-${{ matrix.shard }}
+          { mkdir -p "$gcd" && cp .data/gc/gc*.log "$gcd"/; } 2>/dev/null \
+            && echo "collector logs: $(ls "$gcd" | wc -l)" || echo "collector logs: none copied"
 
       - name: Failures
         if: always()
@@ -152,7 +158,6 @@ jobs:
           include-hidden-files: true
           retention-days: 3
           if-no-files-found: warn
-
   # Quest unlock-gate coverage (REPORT-ONLY, M5 item 2): every gate site in src/main and whether a test hears it refuse
   # (locked) and passes it with the quest done (open). Static, no XML needed: so it runs beside the shards, not after
   # them (12-24, long-run legs), and the report job only takes its table. Never red: the step goes on on error.

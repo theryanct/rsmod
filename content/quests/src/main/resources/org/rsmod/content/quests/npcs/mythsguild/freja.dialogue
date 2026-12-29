@@ -1,0 +1,44 @@
+# Generated from the OSRS Wiki page "Transcript:Freja" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello!
+1	line	Freja	Well met, adventurer.
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Freja	I'm Freja, the Kyattess of the Fremennik Province. Who are you?
+2	line	Player	Oh me? I'm {player}, an adventurer... I guess.
+2	line	Freja	You must have done something impressive to gain entry here.
+2	line	Player	I may have killed some dragons.
+2	line	Freja	Ah, fantastic! I've yet to face one myself, but I look forward to the challenge.
+2	action	initial
+1	option	What grand feats are you known for?
+2	line	Player	What grand feats are you known for?
+2	line	Freja	Much like you, I have a book or two detailing such things, but it seems to have gone walkabouts.
+2	line	Player	Anything particularly interesting?
+2	line	Freja	All of it is incredibly interesting! I slew the great Smolodin Kyatt that plagued the province for many years!
+2	line	Freja	I retrieved the crown of many heads from the bottomless snake pit! I hunted the silver stag of the western provinces!
+2	line	Player	None of that sounds at all boring. I look forward to finding your book.
+2	line	Freja	Funny you should mention boars. I'm currently hunting one... well, I was...
+2	action	initial
+1	option	Why are you here?
+2	line	Player	Why are you here?
+2	line	Freja	My current quest took me to Acheron, a horribly bitter northern territory, in search for this famous boar. As big as a hut, so the songs say.
+2	line	Freja	Anyway, my companions all met a rather grizzly end, so I guess I'm looking for new ones.
+2	line	Player	Take me! I'm great.
+2	line	Freja	Ha! You're very new here. You've certainly proved you are a worthy hero, but I'd rather someone with a few more years behind them.
+2	line	Player	What? I've literally defeated a group of dragons that threatened to kill everyone, I think I'm ready for a boar hunt.
+2	line	Freja	Hmm... When it comes time for me to venture back to the Isle of Garmr, I'll consider inviting you.
+2	action	initial
+1	option	Bye!
+2	line	Player	Bye!
+2	line	Freja	I'll see you around.
+2	action	end
+0	section	Using Imcandoria's fall on Freja
+1	line	Freja	Ah, so you've found my latest donation to the guild. What do you think? Spooky, isn't it?
+1	line	Player	Just a bit. Is this the original text? It doesn't look that old...
+1	line	Freja	Oh Guthix, no! These texts were inscribed in rock paper in a tome even I struggled to lift. The writer left it there as a warning, and I assume they didn't want it to be moved.
+1	line	Player	Did you translate it?
+1	line	Freja	I certainly tried... Perhaps there are some date inconsistencies and a few words I had to guess at. I'd found a lot of scrolls detailing trade with early Fremennik tribes too, which certainly helped.
+1	line	Player	Imcandoria... Do you think that's where the Imcando dwarves originate?
+1	line	Freja	It certainly seems reasonable.
+1	line	Player	Interesting...
+1	action	end

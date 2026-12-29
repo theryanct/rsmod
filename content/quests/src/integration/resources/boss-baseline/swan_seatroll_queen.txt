@@ -38,9 +38,15 @@ near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
   boss healed: 2
   effect on player: 163: 36
   projectile: 162: 37
-away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
-  ticks between attacks: 
-  boss healed: 3
+away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks
+  Magic: 25 (100.00%), damage in 92.00%, average 20.64, highest 36
+  magic accuracy rolls: 24 landed, 1 missed
+  magic max hit: 37
+  ticks between attacks: 4 (24)
+  anim: swan_queen_spellcast: 25
+  boss healed: 2
+  effect on player: 163: 24
+  projectile: 162: 25
 checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 1299 events
   from event 0: 2e8cc1c35734e255
   from event 200: dd42525c51d37086
@@ -55,8 +61,8 @@ checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 1
   from event 400: 7d8e3d2506226925
 checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 175 events
   from event 0: a8c6667f93b9c2a2
-checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
-  from event 0: fd69bb5f551b7f36
+checksums of away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks, 123 events
+  from event 0: 590f8dd5c9a997f0
 first events
   1 boss hitpoints: 170 -> 171
   4 anim swan_queen_spellcast delay 0

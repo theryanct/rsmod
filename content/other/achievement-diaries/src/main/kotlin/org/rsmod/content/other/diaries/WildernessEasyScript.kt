@@ -239,8 +239,8 @@ constructor(
             player = player,
             title = "Lundail's Arena-side Rune Shop.",
             shopInv = WildernessInvs.lundail_shop,
-            buyPercentage = 100.0,
-            sellPercentage = 60.0,
+            buyPercentage = 60.0,
+            sellPercentage = 100.0,
             changePercentage = 0.1,
         )
     }

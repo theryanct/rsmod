@@ -720,7 +720,8 @@ constructor(
 
     /**
      * The tree once led to the level above the climber: the air outside the watchtower's fence, where nothing can be
-     * reached. A save made there is brought onto the platform.
+     * reached. A save made there is brought onto the platform. It covers only the air beside the platform (x 2480-2495,
+     * z 3456-3471, the platform's own tiles left out), not farther out (rsmod-backlog#1325).
      */
     private fun leaveTheAir(player: Player) {
         val at = player.coords

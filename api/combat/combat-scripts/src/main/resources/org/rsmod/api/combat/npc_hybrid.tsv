@@ -123,3 +123,7 @@ hybrid	galvek_earth	22
 # Robert the Strong (Dragon Slayer II): his bow, and his Strong Arrow from afar (spec robert_the_strong). 7, the ranged
 # reach npc_attacks.tsv's row gives him too: two editors setting one npc's range must agree, or the cache never packs.
 hybrid	dream_robert_combat	7
+# rsmod-backlog#1626: Skotizo's magic reach (his spec attack's range 10; the Wiki gives no tile count: 10 is ours). He
+# picks his attacks through spec_attacks, so a melee swing stays beside the player. Rangers "remain outside Skotizo's
+# melee range and maintain Protect from Magic" (Skotizo/Strategies).
+hybrid	cata_boss	10

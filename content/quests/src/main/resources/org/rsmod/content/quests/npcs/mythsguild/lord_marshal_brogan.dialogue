@@ -1,0 +1,12 @@
+# Generated from the OSRS Wiki page "Transcript:Lord Marshal Brogan" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Good day!
+1	line	Lord Marshal Brogan	Isn't it just!
+1	line	Player	What brings you down here?
+1	line	Lord Marshal Brogan	This and that... But mostly, I'm looking for a good place to mobilise my army.
+1	line	Player	That's awfully specific, you sure this is a good place for it?
+1	line	Lord Marshal Brogan	I don't see why not!
+1	line	Player	I'm not sure there's enough land, to be honest.
+1	line	Lord Marshal Brogan	Tish tosh! I'm importing sand from Al Kharid, there'll be a base camp here in no time, do not fret!
+1	line	Player	Oh. Okay then.
+1	action	end

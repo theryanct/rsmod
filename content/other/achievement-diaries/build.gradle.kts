@@ -7,6 +7,8 @@ dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.objPlugin)
     implementation(projects.content.quests)
+    // WildernessLevel: the one Wilderness check every teleport shares.
+    implementation(projects.content.other.teleportJewellery)
     // Probita's Pet Insurance list (ArdougneEasyScript).
     implementation(projects.content.other.pets)
     implementation(projects.api.registry)

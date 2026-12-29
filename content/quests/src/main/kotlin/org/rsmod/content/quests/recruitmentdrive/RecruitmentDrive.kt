@@ -126,7 +126,8 @@ constructor(
     private val bladeFinish = HashSet<Player>()
     private val tableMissing = HashMap<Player, Int>()
     private val renSecondClue = HashSet<Player>()
-    private val talks = HashMap<Player, Int>()
+    /** Talks per observer room: Spishyus and Cheevers each alternate their own two lines (rsmod-backlog#776). */
+    private val talks = HashMap<Pair<Player, Int>, Int>()
 
     override fun ScriptContext.startup() {
         // A relog in Sir Kuam's room (Sir Leye left with the old session): he is back on login.
@@ -406,7 +407,7 @@ constructor(
         bladeFinish -= player
         tableMissing -= player
         renSecondClue -= player
-        talks -= player
+        talks.keys.removeAll { it.first == player }
     }
 
     /** Room 1 creatures, the statues and the chemistry room back to their starting state. */
@@ -435,8 +436,8 @@ constructor(
             excellent("Sir Spishyus")
             return
         }
-        val count = talks.getOrDefault(player, 0)
-        talks[player] = count + 1
+        val count = talks.getOrDefault(player to SPISHYUS, 0)
+        talks[player to SPISHYUS] = count + 1
         section(if (count % 2 == 0) "Talking to Sir Spishyus once" else "Talking to Sir Spishyus a second time")
     }
 
@@ -674,8 +675,8 @@ constructor(
             excellent("Miss Cheevers")
             return
         }
-        val count = talks.getOrDefault(player, 0)
-        talks[player] = count + 1
+        val count = talks.getOrDefault(player to CHEEVERS, 0)
+        talks[player to CHEEVERS] = count + 1
         section(if (count % 2 == 0) "Talking to Miss Cheevers once" else "Talking to Miss Cheevers a second time")
     }
 

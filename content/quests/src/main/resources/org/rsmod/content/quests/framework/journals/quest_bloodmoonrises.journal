@@ -28,13 +28,13 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<col=000080>Head to the <col=800000>hideout</col> under <col=800000>Old Man Ral</col>'s house in <col=800000>Meiyerditch</col> Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</col>
+line	<col=000080>Head to the <col=800000>hideout</col> under <col=800000>Old Man Ral</col>'s house in <col=800000>Meiyerditch</col> Via the Trap Door Located In the House.</col>
 step	4	-	Quick guide step 4
 line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern Burgh de Rott, Meiyerditch, or Slepe. Players can also use the Drakan's medallion teleport to Ver Sinhaza, exit into Meiyerditch, then run to the boat in the south-western corner of the area.</str>
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<col=000080>Search the nearby <col=800000>chest</col> to obtain a <col=800000>vyre noble outfit</col> if you forgot to bring it.</col>
 step	5	-	Quick guide step 5
@@ -42,7 +42,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -52,7 +52,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -64,7 +64,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -78,7 +78,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -94,7 +94,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -112,7 +112,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -132,7 +132,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -154,7 +154,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -178,7 +178,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -204,7 +204,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -232,7 +232,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -262,7 +262,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -294,7 +294,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -328,7 +328,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -364,7 +364,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -402,7 +402,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -442,7 +442,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -484,7 +484,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -528,7 +528,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -574,7 +574,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -622,7 +622,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -672,7 +672,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -724,7 +724,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -778,7 +778,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -834,7 +834,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -892,7 +892,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -952,7 +952,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1014,7 +1014,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1078,7 +1078,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1144,7 +1144,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1212,7 +1212,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1282,7 +1282,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1354,7 +1354,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1428,7 +1428,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1504,7 +1504,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1582,7 +1582,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1662,7 +1662,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1744,7 +1744,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1828,7 +1828,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -1914,7 +1914,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2002,7 +2002,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2092,7 +2092,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2184,7 +2184,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2278,7 +2278,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2374,7 +2374,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2472,7 +2472,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2572,7 +2572,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2674,7 +2674,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2778,7 +2778,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2884,7 +2884,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -2992,7 +2992,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3102,7 +3102,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3214,7 +3214,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3328,7 +3328,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3444,7 +3444,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3562,7 +3562,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3682,7 +3682,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3804,7 +3804,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -3928,7 +3928,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4054,7 +4054,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4182,7 +4182,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4312,7 +4312,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4444,7 +4444,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4578,7 +4578,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4714,7 +4714,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4852,7 +4852,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -4992,7 +4992,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -5134,7 +5134,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -5278,7 +5278,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -5424,7 +5424,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -5572,7 +5572,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -5722,7 +5722,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -5874,7 +5874,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -6028,7 +6028,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -6184,7 +6184,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -6342,7 +6342,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -6502,7 +6502,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -6664,7 +6664,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -6828,7 +6828,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -6994,7 +6994,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -7162,7 +7162,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -7332,7 +7332,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -7504,7 +7504,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -7678,7 +7678,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -7854,7 +7854,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -8032,7 +8032,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -8212,7 +8212,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -8394,7 +8394,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -8578,7 +8578,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -8764,7 +8764,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -8952,7 +8952,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -9142,7 +9142,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -9334,7 +9334,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -9528,7 +9528,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -9724,7 +9724,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -9922,7 +9922,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -10122,7 +10122,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -10324,7 +10324,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -10528,7 +10528,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -10734,7 +10734,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -10942,7 +10942,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -11152,7 +11152,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -11364,7 +11364,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -11578,7 +11578,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -11794,7 +11794,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -12012,7 +12012,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -12232,7 +12232,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -12454,7 +12454,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -12678,7 +12678,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -12904,7 +12904,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -13132,7 +13132,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -13362,7 +13362,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -13594,7 +13594,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -13828,7 +13828,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -14064,7 +14064,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -14302,7 +14302,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -14542,7 +14542,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -14784,7 +14784,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -15028,7 +15028,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -15274,7 +15274,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -15522,7 +15522,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -15772,7 +15772,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -16024,7 +16024,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -16278,7 +16278,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -16534,7 +16534,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -16792,7 +16792,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -17052,7 +17052,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -17314,7 +17314,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -17578,7 +17578,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -17844,7 +17844,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -18112,7 +18112,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -18382,7 +18382,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -18654,7 +18654,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -18928,7 +18928,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -19204,7 +19204,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -19482,7 +19482,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -19762,7 +19762,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -20044,7 +20044,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -20328,7 +20328,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -20614,7 +20614,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -20902,7 +20902,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -21192,7 +21192,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -21484,7 +21484,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -21778,7 +21778,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -22074,7 +22074,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -22372,7 +22372,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -22672,7 +22672,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -22974,7 +22974,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -23278,7 +23278,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -23584,7 +23584,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -23892,7 +23892,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -24202,7 +24202,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -24514,7 +24514,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -24828,7 +24828,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -25144,7 +25144,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -25462,7 +25462,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -25782,7 +25782,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -26104,7 +26104,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -26428,7 +26428,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -26754,7 +26754,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -27082,7 +27082,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -27412,7 +27412,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -27744,7 +27744,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -28078,7 +28078,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -28414,7 +28414,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -28752,7 +28752,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -29092,7 +29092,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -29434,7 +29434,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -29778,7 +29778,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -30124,7 +30124,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -30472,7 +30472,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -30822,7 +30822,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -31174,7 +31174,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -31528,7 +31528,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -31884,7 +31884,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -32242,7 +32242,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -32602,7 +32602,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -32964,7 +32964,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -33328,7 +33328,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -33694,7 +33694,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -34056,13 +34056,13 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<col=000080>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</col>
+line	<col=000080>Head to the ruined building to the north-east to find Ivan and Veliaf.</col>
 step	185	-	Quick guide step 185
 line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern Burgh de Rott, Meiyerditch, or Slepe. Players can also use the Drakan's medallion teleport to Ver Sinhaza, exit into Meiyerditch, then run to the boat in the south-western corner of the area.</str>
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -34424,7 +34424,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<col=000080>Talk to Veliaf and enter the nearby entry</col>
 step	186	-	Quick guide step 186
@@ -34432,7 +34432,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -34794,7 +34794,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -34804,7 +34804,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -35166,7 +35166,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -35178,7 +35178,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -35540,7 +35540,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -35554,7 +35554,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -35916,7 +35916,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -35932,7 +35932,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -36294,7 +36294,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -36312,7 +36312,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -36674,7 +36674,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -36694,7 +36694,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -37056,7 +37056,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -37078,7 +37078,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -37440,7 +37440,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -37464,7 +37464,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -37826,7 +37826,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -37852,7 +37852,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -38214,7 +38214,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -38242,7 +38242,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -38604,7 +38604,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -38634,7 +38634,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -38996,7 +38996,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -39028,7 +39028,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -39390,7 +39390,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -39424,7 +39424,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -39786,7 +39786,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -39822,7 +39822,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -40184,7 +40184,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -40222,7 +40222,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -40584,7 +40584,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -40624,7 +40624,7 @@ line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 line	
 line	<str>Speak to Sarius Guile.</str>
 line	
-line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+line	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 line	
 line	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 line	
@@ -40986,7 +40986,7 @@ line	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 line	
 line	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 line	
-line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+line	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 line	
 line	<str>Talk to Veliaf and enter the nearby entry</str>
 line	
@@ -41027,7 +41027,7 @@ done	<str>Head to the Icyene Graveyard, accessed via the boat in either southern
 done	
 done	<str>Speak to Sarius Guile.</str>
 done	
-done	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House. (type=maplink|x=3607|y=3208|mtype=pin)</str>
+done	<str>Head to the hideout under Old Man Ral's house in Meiyerditch Via the Trap Door Located In the House.</str>
 done	
 done	<str>Search the nearby chest to obtain a vyre noble outfit if you forgot to bring it.</str>
 done	
@@ -41389,7 +41389,7 @@ done	<str>Talk to Sugadinti just outside the notice board to begin the encounter
 done	
 done	<str>Make your way to Burgh de Rott. Gear up for a melee-based fight with the hallowed flail.</str>
 done	
-done	<str>Head to the ruined building to the north-east to find Ivan and Veliaf. (type=maplink|x=3543|y=3258|mtype=pin)</str>
+done	<str>Head to the ruined building to the north-east to find Ivan and Veliaf.</str>
 done	
 done	<str>Talk to Veliaf and enter the nearby entry</str>
 done	
