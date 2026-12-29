@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
@@ -455,7 +456,13 @@ constructor(
     }
 
     private fun ProtectedAccess.enterPortal(dest: String) {
-        val coords = PohFurnitureData.destinations.getValue(dest).coords
+        val destination = PohFurnitureData.destinations.getValue(dest)
+        val quest = destination.spell?.let { SpellQuestGates.missingQuest(player, it()) }
+        if (quest != null) {
+            mes("You need to complete $quest to use that portal.") // Authored (not Wiki).
+            return
+        }
+        val coords = destination.coords
         telejump(coords)
         // Morytania Hard: "Enter the Kharyrll Portal in your POH."
         if (dest == "kharyrll") diaries.complete(player, DiaryTask.MorytaniaKharyrll)
@@ -485,13 +492,19 @@ constructor(
 
 /** Item lists per furniture loc, from the OSRS Wiki tables. */
 internal object PohFurnitureData {
-    /** [quest]: the spell's quest requirement, also needed to direct the portal (Wiki). */
+    /**
+     * [quest]: the spell's quest requirement, also needed to direct the portal (Wiki). [spell]: the
+     * spell whose [SpellQuestGates] gate the portal shares (Wiki "Portal chamber": "Directing a
+     * portal requires the same Magic level and quest requirements as casting the spell."); asked
+     * on directing and on every use, so a portal directed before the gate is kept but refused.
+     */
     class Destination(
         val coords: CoordGrid,
         val level: Int,
         val xp: Double,
         val runes: List<Pair<String, Int>>,
         val quest: (() -> QuestDef)? = null,
+        val spell: (() -> Int)? = null,
     )
 
     private val larderItems =
@@ -593,6 +606,7 @@ internal object PohFurnitureData {
                     51,
                     305.0,
                     listOf("lawrune" to 200, "waterrune" to 200),
+                    spell = { objs.spell_ardougne_teleport.id },
                 ),
             "yanille" to
                 Destination(
@@ -600,6 +614,7 @@ internal object PohFurnitureData {
                     58,
                     340.0,
                     listOf("lawrune" to 200, "earthrune" to 200),
+                    spell = { objs.spell_watchtower_teleport.id },
                 ),
             // Wiki "Kharyrll Teleport": Magic 66, 2 law + 1 blood (x100), 76 xp (x5), Desert
             // Treasure;

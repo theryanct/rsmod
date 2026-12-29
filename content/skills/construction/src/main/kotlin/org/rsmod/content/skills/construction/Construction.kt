@@ -39,6 +39,7 @@ import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.spells.MagicSpellRegistry
+import org.rsmod.api.spells.SpellQuestGates
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -1210,6 +1211,11 @@ constructor(
         val quest = dest.quest?.invoke()
         if (quest != null && !player.isQuestComplete(quest)) {
             mes("You need to complete ${quest.name} to direct a portal there.") // Authored (Wiki rule).
+            return
+        }
+        val spellQuest = dest.spell?.let { SpellQuestGates.missingQuest(player, it()) }
+        if (spellQuest != null) {
+            mes("You need to complete $spellQuest to direct a portal there.") // Authored (Wiki rule).
             return
         }
         val runes =
